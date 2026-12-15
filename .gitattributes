@@ -1,0 +1,5 @@
+site/** linguist-documentation
+site/compare.html linguist-generated
+site/vs/*.html linguist-generated
+scripts/film/*.html linguist-documentation
+scripts/share/*.html linguist-documentation
