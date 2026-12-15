@@ -1,0 +1,502 @@
+openapi: 3.1.0
+info:
+  title: yass API
+  version: 0.1.0
+  description: Control plane REST & SSE API for yassd — self-hosted autonomous AI agent sandboxes.
+servers:
+  - url: http://127.0.0.1:7742
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    PlaybackFile:
+      type: object
+      properties:
+        path: { type: string }
+        status: { type: string, enum: [added, modified, deleted] }
+        added: { type: integer }
+        removed: { type: integer }
+        last_step: { type: integer }
+        last_checkpoint: { type: string }
+    PlaybackCheckpoint:
+      type: object
+      properties:
+        id: { type: string, description: Commit hash of the file state }
+        step: { type: integer }
+        kind:
+          type: string
+          enum: [step, outside, during]
+          description: step is taken after the step finished, during while it was still running, outside means the files changed outside a recorded step and the change was seen before this step started
+        at: { type: string, format: date-time }
+        files: { type: array, items: { $ref: '#/components/schemas/PlaybackFile' } }
+        files_omitted: { type: integer }
+        concurrent_steps: { type: array, items: { type: integer }, description: Other steps that were running when this file state was taken }
+    PlaybackStep:
+      type: object
+      properties:
+        seq: { type: integer }
+        started_at: { type: string, format: date-time }
+        duration_ms: { type: integer }
+        command: { type: string }
+        exit_code: { type: integer, description: -1 when the step has no exit code (error, cut, running) }
+        status:
+          type: string
+          enum: [ok, failed, error, cut, running]
+          description: failed is a non-zero exit, error means the runtime failed, cut means the call ended before the command finished, running means it is still in flight
+        stdout: { type: string, description: Cut at 32 KB keeping the start and the end }
+        stderr: { type: string, description: Cut at 32 KB keeping the start and the end }
+        truncated: { type: boolean }
+        error: { type: string }
+        checkpoints: { type: array, items: { $ref: '#/components/schemas/PlaybackCheckpoint' } }
+    Playback:
+      type: object
+      properties:
+        sandbox_id: { type: string }
+        name: { type: string }
+        recording: { type: boolean }
+        file_states: { type: boolean }
+        file_states_reason: { type: string }
+        baseline: { type: string, description: Id of the file state recording started from }
+        summary:
+          type: object
+          properties:
+            steps: { type: integer }
+            failed_steps: { type: integer }
+            checkpoints: { type: integer }
+            files_changed: { type: integer }
+            first_at: { type: string, format: date-time }
+            last_at: { type: string, format: date-time }
+            not_recorded: { type: array, items: { type: string } }
+        files: { type: array, items: { $ref: '#/components/schemas/PlaybackFile' }, description: Net change from the first file state to the last }
+        files_omitted: { type: integer }
+        steps: { type: array, items: { $ref: '#/components/schemas/PlaybackStep' } }
+        next_from: { type: integer }
+paths:
+  /v1/health:
+    get:
+      summary: Host capabilities, runtime info, and sandbox counts
+      responses:
+        '200':
+          description: OK
+  /v1/sandboxes:
+    get:
+      summary: List all sandboxes
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Create an isolated sandbox (gVisor, container, or microVM)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                image: { type: string }
+                from: { type: string }
+                vcpus: { type: integer }
+                memory_mb: { type: integer }
+                network_policy: { type: string, enum: [allow, deny] }
+                browser: { type: boolean }
+                idle_timeout_sec: { type: integer }
+      responses:
+        '201':
+          description: Created
+  /v1/sandboxes/{id}:
+    get:
+      summary: Get sandbox details
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: OK
+    delete:
+      summary: Delete a sandbox
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Deleted
+  /v1/sandboxes/{id}/exec:
+    post:
+      summary: Execute a command inside a running sandbox
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Exec result (stdout, stderr, exit_code, duration_ms)
+        '500':
+          description: The runtime failed, or the call was cut off before the command finished (request cancelled or yassd shutting down). A cut call never reports an exit code.
+  /v1/sandboxes/{id}/files:
+    put:
+      summary: Copy files into a running sandbox. The body is a gzip-compressed tar archive, unpacked into the folder named by path (created if missing) as that folder's owner. Recorded as a Playback step.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: path, in: query, required: true, schema: { type: string }, description: Absolute folder in the sandbox }
+      requestBody:
+        required: true
+        content:
+          application/gzip:
+            schema: { type: string, format: binary }
+      responses:
+        '200':
+          description: The folder written to and the compressed bytes received (path, bytes)
+        '400':
+          description: path is missing or not absolute
+        '404':
+          description: Sandbox not found
+        '409':
+          description: Sandbox is not running
+        '413':
+          description: The upload is larger than 4 GiB
+        '501':
+          description: The runtime cannot copy files (KVM)
+    get:
+      summary: Copy a file or folder out of a running sandbox as a gzip-compressed tar archive. A folder's entries are relative to it; a file is one entry.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: path, in: query, required: true, schema: { type: string }, description: Absolute file or folder in the sandbox }
+      responses:
+        '200':
+          description: The archive
+          content:
+            application/gzip:
+              schema: { type: string, format: binary }
+        '404':
+          description: Sandbox not found, or the path does not exist in it (code path_not_found)
+        '409':
+          description: Sandbox is not running
+        '501':
+          description: The runtime cannot copy files (KVM)
+  /v1/sandboxes/{id}/playback:
+    get:
+      summary: Playback, the record of what ran in a sandbox (every exec with its exit code and output, and the file state after each one)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: steps, in: query, schema: { type: boolean, default: true }, description: false returns the summary and changed files without the steps array }
+        - { name: output, in: query, schema: { type: boolean, default: true }, description: false leaves stdout and stderr out of each step }
+        - { name: from, in: query, schema: { type: integer, minimum: 1, default: 1 }, description: First step to return }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 500 }, description: Most steps to return. When more remain the response carries next_from }
+      responses:
+        '200':
+          description: Playback record. Works for a stopped sandbox.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Playback' }
+        '404':
+          description: Sandbox not found
+  /v1/sandboxes/{id}/playback/diff:
+    get:
+      summary: Unified diff of one file state against the one before it
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: checkpoint, in: query, required: true, schema: { type: string, pattern: '^[0-9a-f]{7,64}$' } }
+      responses:
+        '200':
+          description: Diff, cut at 200 KB
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  checkpoint: { type: string }
+                  parent: { type: string }
+                  step: { type: integer }
+                  kind: { type: string, enum: [step, outside, during, baseline] }
+                  diff: { type: string }
+                  truncated: { type: boolean }
+        '400':
+          description: Invalid checkpoint id
+        '404':
+          description: Sandbox or checkpoint not found
+        '409':
+          description: The sandbox is not running, or it has no file states
+  /v1/sandboxes/{id}/playback/blame:
+    get:
+      summary: Each line of a file with the step that wrote it
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: path, in: query, required: true, schema: { type: string }, description: File path relative to the sandbox work dir }
+        - { name: checkpoint, in: query, schema: { type: string, pattern: '^[0-9a-f]{7,64}$' }, description: Read the file as of this file state (default latest) }
+      responses:
+        '200':
+          description: Lines, cut at 5000
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  path: { type: string }
+                  checkpoint: { type: string }
+                  truncated: { type: boolean }
+                  lines:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        line: { type: integer }
+                        text: { type: string }
+                        checkpoint: { type: string }
+                        step: { type: integer, description: 0 for lines present before recording began }
+                        kind: { type: string, enum: [step, outside, during, baseline] }
+        '400':
+          description: Invalid path or checkpoint id
+        '404':
+          description: Sandbox or checkpoint not found, or the path is not a file in that checkpoint
+        '409':
+          description: The sandbox is not running, or it has no file states
+        '413':
+          description: The file is larger than 2 MB
+  /v1/sandboxes/{id}/stop:
+    post:
+      summary: Stop a sandbox (keeps disk)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Stopped
+  /v1/sandboxes/{id}/resume:
+    post:
+      summary: Resume a stopped sandbox
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Running
+  /v1/sandboxes/{id}/snapshots:
+    post:
+      summary: Save a copy-on-write snapshot
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '201':
+          description: Created
+  /v1/sandboxes/{id}/fork:
+    post:
+      summary: Fork a sandbox or snapshot into a new isolated sandbox
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '201':
+          description: Forked
+  /v1/sandboxes/{id}/network:
+    get:
+      summary: Get sandbox private IP and open listening TCP ports
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Network info
+  /v1/sandboxes/{id}/pause:
+    post:
+      summary: Pause a sandbox (auto-wakes on next exec or network call)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Paused
+  /v1/sandboxes/{id}/verify:
+    post:
+      summary: Verify a web app inside the sandbox with Playwright Chromium (or HTTP fallback)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Verification result ({mode, status, console_errors, screenshot_base64})
+  /v1/sandboxes/{id}/computer/screenshot:
+    get:
+      summary: Capture a PNG screenshot of the sandbox X display (:99)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Base64 PNG screenshot
+  /v1/sandboxes/{id}/computer/click:
+    post:
+      summary: Click at (x, y) with button (left, middle, right, double)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: OK
+  /v1/sandboxes/{id}/computer/type:
+    post:
+      summary: Type text into the focused window on the X display
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: OK
+  /v1/sandboxes/{id}/computer/key:
+    post:
+      summary: Send a key combo (e.g. Return, ctrl+l)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: OK
+  /v1/sandboxes/{id}/computer/scroll:
+    post:
+      summary: Scroll at (x, y) by (dx, dy)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: OK
+  /v1/sandboxes/{id}/computer/cursor:
+    get:
+      summary: Get current mouse cursor (x, y)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Cursor coordinates
+  /v1/sandboxes/{id}/browser/tools/{tool}:
+    post:
+      summary: Run a browser tool on the sandbox's Chromium (snapshot with element refs, click, type, console and more)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - name: tool
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [browser_navigate, browser_navigate_back, browser_snapshot, browser_click, browser_type, browser_fill_form, browser_select_option, browser_press_key, browser_hover, browser_wait_for, browser_console_messages, browser_network_requests, browser_tabs, browser_evaluate]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The tool's arguments, for example {"target":"e12"} for browser_click
+      responses:
+        '200':
+          description: Tool output
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text: { type: string }
+                  is_error: { type: boolean }
+                  truncated: { type: boolean }
+        '409':
+          description: The sandbox has no browser tools installed
+  /v1/pool:
+    get:
+      summary: Show the ready pool of pre-started browser sandboxes
+      parameters:
+        - { name: memory, in: query, required: false, schema: { type: string, enum: ['1'] }, description: Include the memory each ready sandbox holds }
+      responses:
+        '200':
+          description: Pool status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  browser:
+                    type: object
+                    properties:
+                      size: { type: integer }
+                      ready: { type: integer }
+                      snapshot: { type: boolean, description: Whether the yass-browser snapshot the pool fills from exists }
+                      sandboxes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: { type: string }
+                            status: { type: string, enum: [starting, ready, outdated] }
+                            memory_mb: { type: number }
+                            created_at: { type: string, format: date-time }
+    put:
+      summary: Set how many browser sandboxes the server keeps pre-started (0 turns the pool off)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [browser]
+              properties:
+                browser: { type: integer, minimum: 0, maximum: 16 }
+      responses:
+        '200':
+          description: Pool status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  browser:
+                    type: object
+                    properties:
+                      size: { type: integer }
+                      ready: { type: integer }
+                      snapshot: { type: boolean, description: Whether the yass-browser snapshot the pool fills from exists }
+                      sandboxes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: { type: string }
+                            status: { type: string, enum: [starting, ready, outdated] }
+                            memory_mb: { type: number }
+                            created_at: { type: string, format: date-time }
+        '400':
+          description: browser is missing or out of range
+  /v1/secrets:
+    get:
+      summary: List configured encrypted secrets (placeholders and host allowlists only)
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Store an encrypted secret with a strict host allowlist
+      responses:
+        '201':
+          description: Created
+  /v1/secrets/{id}:
+    delete:
+      summary: Delete a stored secret
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Deleted
+  /v1/snapshots:
+    get:
+      summary: List saved snapshots
+      responses:
+        '200':
+          description: OK
+  /v1/accounts:
+    get:
+      summary: List configured AI accounts (secrets masked)
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Add an encrypted AI provider credential
+      responses:
+        '201':
+          description: Created
+  /v1/accounts/{id}:
+    delete:
+      summary: Remove an AI account
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Deleted
+  /v1/webhooks:
+    get:
+      summary: List HMAC-signed webhooks
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Register a webhook endpoint
+      responses:
+        '201':
+          description: Created
+  /v1/webhooks/{id}:
+    delete:
+      summary: Delete a webhook
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Deleted
+  /v1/events:
+    get:
+      summary: Stream live server-sent events (SSE)
+      responses:
+        '200':
+          description: text/event-stream

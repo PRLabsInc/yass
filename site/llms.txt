@@ -1,0 +1,68 @@
+# yass
+
+> yass runs isolated Linux sandboxes for AI coding agents on a server you own or rent. One command installs it on the server, model keys stay encrypted there and never enter a sandbox, you decide which sandboxes can reach the internet, and every command an agent sends is recorded so you can step back through what it did.
+
+Install: curl -fsSL https://yass.prlabs.si/install.sh | sh
+
+Agent Playback: https://yass.prlabs.si/#playback records every command an agent sends to a sandbox with its output and the files it changed; shows which step wrote each line; readable by another agent over MCP.
+Mac app: https://yass.prlabs.si/#mac shows every sandbox live and a Playback of what an agent did. Download: https://yass-2rn.pages.dev/mac/yass-arm64.dmg
+
+## Use yass from your agent (MCP)
+
+yass ships a stdio MCP server, started with `yass mcp`. Add it once:
+
+- Claude Code: `claude mcp add --scope user yass -- yass mcp`
+- Codex: `codex mcp add yass -- yass mcp`
+- Cursor: in ~/.cursor/mcp.json, `{"mcpServers": {"yass": {"command": "yass", "args": ["mcp"]}}}`
+
+Tools for sandboxes:
+
+- `yass_new`: create a sandbox, from a snapshot or with a browser
+- `yass_exec`: run a command and return stdout, stderr and the exit code
+- `yass_cp`: copy a file or folder between your machine and a sandbox, in either direction
+- `yass_fork`: copy a sandbox or snapshot into a new sandbox
+- `yass_snapshot`: save a snapshot to fork from or roll back to
+- `yass_status`: server health, CPU count, free memory and disk, running sandboxes
+- `yass_rm`: delete a sandbox
+- `playback`: step back through what ran in a sandbox: each command, its output, and which step wrote which line
+- `pool, pool_set`: keep browser sandboxes started ahead of time so a new one is ready at once
+
+Tools for sandboxes started with --browser:
+
+- `verify`: load the app in Chromium and report errors, optionally with a screenshot
+- `screenshot, click, type, key, scroll, cursor`: see and operate the sandbox desktop
+- `desktop_url`: a link to watch the desktop live
+- `cdp_url`: a Chrome DevTools endpoint for Playwright
+- `browser_snapshot, browser_click, browser_type and 11 more`: drive the sandbox's Chromium by element, with no Playwright code
+
+## Updating
+
+- `yass update --check`: say whether a newer release is out
+- `yass update`: download the latest release, verify its SHA-256 checksum and replace yass in place
+- `yass update --server`: install the matching yassd on your server and restart it; running sandboxes keep running
+- `yass status` warns when the CLI and the server run different versions
+
+## Pages
+
+- [Home](https://yass.prlabs.si/): what yass is, how it works, isolation, numbers, FAQ
+- [Compare](https://yass.prlabs.si/compare): yass next to 17 AI agent sandbox products
+
+## Comparisons
+
+- [yass vs Amazon Bedrock AgentCore](https://yass.prlabs.si/vs/aws-agentcore): AgentCore hosts agent sessions in microVMs on AWS; yass runs agent sandboxes on your own server.
+- [yass vs Blaxel](https://yass.prlabs.si/vs/blaxel): Blaxel hosts microVM sandboxes that resume from standby; yass runs agent sandboxes on your own server.
+- [yass vs boat.dev](https://yass.prlabs.si/vs/boat-dev): boat.dev rents persistent Ubuntu VMs in its European cloud; yass runs agent sandboxes on your own server.
+- [yass vs Cloudflare Sandbox SDK](https://yass.prlabs.si/vs/cloudflare-sandbox): Cloudflare's Sandbox SDK runs code in Cloudflare Containers from a Worker; yass runs agent sandboxes on your own server.
+- [yass vs Daytona](https://yass.prlabs.si/vs/daytona): Daytona hosts container, VM and GPU sandboxes and moved development private; yass runs on your own server.
+- [yass vs DevPod](https://yass.prlabs.si/vs/devpod): DevPod builds devcontainer workspaces for people on any backend; yass runs sandboxes built for parallel AI agents.
+- [yass vs E2B](https://yass.prlabs.si/vs/e2b): E2B runs Firecracker sandboxes on its cloud and open-sources the infra; yass is a CLI that runs them on your own server.
+- [yass vs exe.dev](https://yass.prlabs.si/vs/exe-dev): exe.dev rents persistent VMs on its cloud, with BYOC on Enterprise; yass runs agent sandboxes on your own server.
+- [yass vs Freestyle](https://yass.prlabs.si/vs/freestyle): Freestyle hosts full Linux VMs with live forking; yass runs agent sandboxes on your own server.
+- [yass vs Microsandbox](https://yass.prlabs.si/vs/microsandbox): Microsandbox is an open-source microVM library you embed, with a managed cloud; yass is a ready agent sandbox server on your own box.
+- [yass vs Modal Sandboxes](https://yass.prlabs.si/vs/modal): Modal Sandboxes run gVisor containers with optional GPUs on Modal's cloud; yass runs agent sandboxes on your own server.
+- [yass vs Morph Cloud](https://yass.prlabs.si/vs/morph-cloud): Morph Cloud hosts VMs you can snapshot and branch; yass runs agent sandboxes on your own server.
+- [yass vs Novita Agent Sandbox](https://yass.prlabs.si/vs/novita): Novita runs agent sandboxes on its cloud, billed per second; yass runs them on your own server.
+- [yass vs OpenSandbox](https://yass.prlabs.si/vs/opensandbox): OpenSandbox is an open-source sandbox platform for Docker and Kubernetes; yass is a CLI that runs them on your own server.
+- [yass vs Runloop](https://yass.prlabs.si/vs/runloop): Runloop hosts microVM Devboxes for coding agents; yass runs agent sandboxes on your own server.
+- [yass vs Sprites by Fly.io](https://yass.prlabs.si/vs/fly-sprites): Sprites are Fly.io-hosted microVMs that sleep when idle; yass runs agent sandboxes on your own server.
+- [yass vs Vercel Sandbox](https://yass.prlabs.si/vs/vercel-sandbox): Vercel Sandbox runs Firecracker microVMs on Vercel's cloud; yass runs agent sandboxes on your own server.

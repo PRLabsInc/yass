@@ -1,0 +1,56 @@
+package tunnel
+
+import (
+	"context"
+	"net/http"
+	"net/url"
+	"strconv"
+
+	"github.com/PRLabsInc/yass/internal/protocol"
+)
+
+func (c *Client) Playback(ctx context.Context, idOrName string, opts protocol.PlaybackOptions) (*protocol.PlaybackResponse, error) {
+	q := url.Values{}
+	if opts.From > 0 {
+		q.Set("from", strconv.Itoa(opts.From))
+	}
+	if opts.Limit > 0 {
+		q.Set("limit", strconv.Itoa(opts.Limit))
+	}
+	if opts.NoSteps {
+		q.Set("steps", "false")
+	}
+	if opts.NoOutput {
+		q.Set("output", "false")
+	}
+	path := "/v1/sandboxes/" + url.PathEscape(idOrName) + "/playback"
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	var out protocol.PlaybackResponse
+	if err := c.doJSON(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *Client) PlaybackDiff(ctx context.Context, idOrName, checkpoint string) (*protocol.PlaybackDiffResponse, error) {
+	q := url.Values{"checkpoint": {checkpoint}}
+	var out protocol.PlaybackDiffResponse
+	if err := c.doJSON(ctx, http.MethodGet, "/v1/sandboxes/"+url.PathEscape(idOrName)+"/playback/diff?"+q.Encode(), nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *Client) PlaybackBlame(ctx context.Context, idOrName, path, checkpoint string) (*protocol.PlaybackBlameResponse, error) {
+	q := url.Values{"path": {path}}
+	if checkpoint != "" {
+		q.Set("checkpoint", checkpoint)
+	}
+	var out protocol.PlaybackBlameResponse
+	if err := c.doJSON(ctx, http.MethodGet, "/v1/sandboxes/"+url.PathEscape(idOrName)+"/playback/blame?"+q.Encode(), nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}

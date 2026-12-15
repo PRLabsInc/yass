@@ -1,0 +1,20 @@
+yass
+Copyright 2026 prlabs, Inc.
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material included in this repository:
+
+- JetBrains Mono (scripts/film/JetBrainsMono-*.ttf)
+  Copyright 2020 The JetBrains Mono Project Authors.
+  SIL Open Font License 1.1. See scripts/film/OFL-JetBrainsMono.txt.
+
+- Instrument Serif (scripts/film/is-normal.woff2, scripts/film/is-italic.woff2)
+  Copyright 2022 The Instrument Serif Project Authors.
+  SIL Open Font License 1.1. See scripts/film/OFL-InstrumentSerif.txt.
+
+- Company and product logos under site/logos and mac/app/Resources are
+  trademarks of their owners. They are used only to identify those companies
+  and products, and are not covered by the license of this project.
+
+The "yass" name and logo are trademarks of prlabs, Inc.

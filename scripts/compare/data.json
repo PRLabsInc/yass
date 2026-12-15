@@ -1,0 +1,1303 @@
+{
+  "indexable": true,
+  "checked": "2026-12-13",
+  "checked_human": "December 13, 2026",
+  "checked_month": "December 2026",
+  "hub_answer": "Most AI agent sandboxes are hosted services: you rent isolated machines on the provider's cloud and pay by the second or by the month. yass is different. It runs the sandboxes on a Linux server you own or rent, so files, processes and model keys stay on machines you control, you decide which sandboxes can reach the internet, and every command an agent sends is recorded so you can step back through it. Below, every product is described only from its own public pages.",
+  "hub_faq": [
+    [
+      "What is an AI agent sandbox?",
+      "An isolated computer where an AI agent can write and run code, install packages and start servers without touching your laptop or other agents. Products differ in where that computer runs, how it is isolated, and how you pay for it."
+    ],
+    [
+      "What makes yass different from E2B, Daytona or Modal?",
+      "Where the sandboxes run. Those products are built around their own cloud, with self-hosting or bring-your-own-compute as an option on some. yass installs on a Linux server you own or rent and runs every sandbox there, with gVisor isolation and model keys that never enter a sandbox."
+    ],
+    [
+      "Is there a self-hosted alternative to hosted agent sandboxes?",
+      "Yes. yass sets up a server with one command, yass init user@host, and runs sandboxes on it. Some hosted providers also offer bring-your-own-cloud or open-source self-hosting; each comparison page says which, with a link to the provider's own docs."
+    ],
+    [
+      "How were these comparisons checked?",
+      "Every fact about another product comes from that company's own website, docs, pricing page or official GitHub repo, and links to the page it came from. Where a company doesn't publish something, the page says Not published instead of guessing."
+    ]
+  ],
+  "yass": {
+    "summary": "yass runs isolated Linux sandboxes for AI coding agents on a server you own or rent. One command installs it on the server, model keys stay encrypted there and never enter a sandbox, you decide which sandboxes can reach the internet, and every command an agent sends is recorded so you can step back through what it did.",
+    "runs_where": "Your own Linux server (Ubuntu or Debian), driven from your laptop over SSH",
+    "isolation": "gVisor on top of a hardened container. microVM backend coming soon.",
+    "pricing": {
+      "v": "You pay your server host and model providers directly."
+    },
+    "open_source": "No",
+    "persistence": "Snapshots and forks of any sandbox",
+    "gpu": "No",
+    "browser": "A browser and a live desktop you can watch, with --browser",
+    "keys": "Encrypted with AES-256-GCM on your server. Sandboxes only get a scoped yass_sbx_ token that works through the yass proxy and nowhere else.",
+    "version": "v0.1.11",
+    "features": [
+      "Isolated Linux sandboxes for AI coding agents on your own Ubuntu or Debian server",
+      "gVisor isolation on top of a hardened container",
+      "Works with Docker or containerd with nerdctl",
+      "MCP server for Claude Code, Codex and Cursor with 33 tools",
+      "Agent Playback: every command sent to a sandbox is recorded with its output and file changes, and each line names the step that wrote it",
+      "Snapshots and forks of any sandbox",
+      "yass cp copies a file or a whole folder in or out of a sandbox",
+      "A browser and a live desktop with --browser",
+      "No-internet sandboxes that still reach their model through the yass proxy",
+      "Sandboxes can't reach each other or host services other than the model proxy",
+      "Model keys encrypted on the server; sandboxes get a scoped token only",
+      "An HTTP API any language can call",
+      "Self-update with yass update, and yass update --server for the server",
+      "A Mac app that adds servers, lists sandboxes and runs, plays back what an agent did, and installs the yass command",
+      "Encrypted secrets for other APIs, added only to requests sent through the yass proxy to hosts you allow"
+    ],
+    "mcp_tools": [
+      [
+        "yass_new",
+        "create a sandbox, from a snapshot or with a browser"
+      ],
+      [
+        "yass_exec",
+        "run a command and return stdout, stderr and the exit code"
+      ],
+      [
+        "yass_cp",
+        "copy a file or folder between your machine and a sandbox, in either direction"
+      ],
+      [
+        "yass_fork",
+        "copy a sandbox or snapshot into a new sandbox"
+      ],
+      [
+        "yass_snapshot",
+        "save a snapshot to fork from or roll back to"
+      ],
+      [
+        "yass_status",
+        "server health, CPU count, free memory and disk, running sandboxes"
+      ],
+      [
+        "yass_rm",
+        "delete a sandbox"
+      ],
+      [
+        "playback",
+        "step back through what ran in a sandbox: each command, its output, and which step wrote which line"
+      ],
+      [
+        "pool, pool_set",
+        "keep browser sandboxes started ahead of time so a new one is ready at once"
+      ]
+    ],
+    "mcp_browser_tools": [
+      [
+        "verify",
+        "load the app in Chromium and report errors, optionally with a screenshot"
+      ],
+      [
+        "screenshot, click, type, key, scroll, cursor",
+        "see and operate the sandbox desktop"
+      ],
+      [
+        "desktop_url",
+        "a link to watch the desktop live"
+      ],
+      [
+        "cdp_url",
+        "a Chrome DevTools endpoint for Playwright"
+      ],
+      [
+        "browser_snapshot, browser_click, browser_type and 11 more",
+        "drive the sandbox's Chromium by element, with no Playwright code"
+      ]
+    ],
+    "mcp": "Yes: 33 tools for Claude Code, Codex and Cursor via yass mcp",
+    "playback": "Yes. Agent Playback records every command sent to a sandbox with its output, exit code and the files it changed. You can step back through the run, see which step wrote each line, and let another agent read the same record over MCP."
+  },
+  "competitors": [
+    {
+      "slug": "boat-dev",
+      "name": "boat.dev",
+      "logo": "boat.svg",
+      "homepage": "https://boat.dev",
+      "tags": [
+        "hosted"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "agent VMs",
+      "what_it_is": "Persistent cloud Ubuntu VMs for AI agents and people, with SSH, Docker inside and built-in agent harnesses.",
+      "answer_short": "boat.dev rents persistent Ubuntu VMs in its European cloud; yass runs agent sandboxes on your own server.",
+      "answer": "boat.dev rents persistent Ubuntu VMs for AI agents on its own machines in Europe, on monthly plans from $20. yass runs isolated sandboxes for agents on a Linux server you own or rent, so sandboxes, files and model keys stay on your machines. Pick boat.dev for a managed VM in Europe with a fast desktop stream; pick yass when the work has to stay on your hardware.",
+      "runs_where": {
+        "v": "boat's cloud only, on machines in Europe",
+        "src": [
+          "https://boat.dev",
+          "https://docs.boat.dev/compliance.md"
+        ]
+      },
+      "isolation": {
+        "v": "Full VM per sandbox, with its own kernel, disk and IP address",
+        "src": "https://docs.boat.dev/security.md"
+      },
+      "pricing": {
+        "v": "Plans from $20/mo including VM time, billed per second. 4 vCPU / 8 GB machine: $0.036/h",
+        "src": "https://boat.dev/pricing"
+      },
+      "open_source": "not published",
+      "persistence": {
+        "v": "Persistent disk, snapshot on stop, fork from a snapshot. Memory isn't saved",
+        "src": "https://docs.boat.dev/snapshots.md"
+      },
+      "gpu": {
+        "v": "No",
+        "src": "https://docs.boat.dev/machines.md"
+      },
+      "browser": {
+        "v": "60fps virtual desktop stream and Chrome preinstalled",
+        "src": [
+          "https://boat.dev",
+          "https://docs.boat.dev/desktop-streaming.md"
+        ]
+      },
+      "pick_yass": [
+        "Your code and agents have to stay on machines you control.",
+        "You already pay for a server and want your agents on it.",
+        "You want model keys kept out of every sandbox."
+      ],
+      "pick_them": [
+        "You don't want to own or rent a server.",
+        "You want a managed full VM in Europe with Docker inside.",
+        "You want a smooth 60fps desktop stream out of the box."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to boat.dev?",
+          "Yes, for giving each AI agent its own isolated Linux machine. boat.dev hosts the VMs on its own servers in Europe; yass runs the sandboxes on a server you own or rent."
+        ],
+        [
+          "Can I self-host boat.dev?",
+          "boat.dev's public pages describe its own cloud only, on machines in Europe, and don't mention self-hosting."
+        ],
+        [
+          "How does boat.dev charge?",
+          "Monthly plans from $20/mo that include VM time, billed per second. Its default 4 vCPU / 8 GB machine is listed at $0.036/h."
+        ]
+      ],
+      "mcp": {
+        "v": "Docs only: an MCP server that searches and reads boat's docs. Sandboxes are driven with the boat CLI",
+        "src": "https://docs.boat.dev/ai-tools.md"
+      }
+    },
+    {
+      "slug": "exe-dev",
+      "name": "exe.dev",
+      "logo": "exe.png",
+      "homepage": "https://exe.dev",
+      "tags": [
+        "hosted"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "agent VMs",
+      "what_it_is": "Persistent cloud VMs you reach over SSH with root, sold as a private computer for your agents.",
+      "answer_short": "exe.dev rents persistent VMs on its cloud, with BYOC on Enterprise; yass runs agent sandboxes on your own server.",
+      "answer": "exe.dev rents persistent VMs you reach over SSH, on monthly resource pools, with bring-your-own-cloud on its Enterprise plan. yass runs isolated sandboxes for AI agents on a Linux server you own or rent, with one command to set up and model keys that never enter a sandbox. Pick exe.dev for managed VMs with replicated storage; pick yass to run agents on the server you already have.",
+      "runs_where": {
+        "v": "exe.dev's cloud in regions around the world. Enterprise adds BYOC in your own cloud account or data center",
+        "src": "https://exe.dev/docs/enterprise-byoc"
+      },
+      "isolation": {
+        "v": "VM per sandbox, one VMM process per VM",
+        "src": "https://exe.dev/docs/architecture"
+      },
+      "pricing": {
+        "v": "Monthly pools. Personal: 2 vCPUs, 4 GiB memory, $15 a month",
+        "src": "https://exe.dev/pricing"
+      },
+      "open_source": {
+        "v": "Partly: its agent, base image, SDKs and helper tools are on GitHub. The VM platform isn't",
+        "src": "https://github.com/boldsoftware/exe.dev"
+      },
+      "persistence": {
+        "v": "Persistent disks on local NVMe, with changes copied elsewhere in the regional cluster. VMs fork fast",
+        "src": [
+          "https://exe.dev/docs/architecture",
+          "https://exe.dev"
+        ]
+      },
+      "gpu": "not published",
+      "browser": {
+        "v": "Shelley, exe.dev's built-in coding agent, has a browser tool that controls Chromium",
+        "src": "https://exe.dev/docs/shelley/unique"
+      },
+      "pick_yass": [
+        "You want agents on a server you already own or rent, without an Enterprise contract.",
+        "You want a flat server bill, not a monthly resource pool.",
+        "You want model keys kept out of every sandbox."
+      ],
+      "pick_them": [
+        "You want managed VMs with persistent disks.",
+        "You want VMs in several regions without running servers.",
+        "You're buying Enterprise and want BYOC with vendor support."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to exe.dev?",
+          "Yes, for giving AI agents their own isolated machines. exe.dev runs VMs on its cloud; yass runs sandboxes on a Linux server you own or rent."
+        ],
+        [
+          "Can I self-host exe.dev?",
+          "exe.dev's Enterprise plan offers BYOC, running your team's VMs on servers in your own cloud account or data center."
+        ],
+        [
+          "How does exe.dev charge?",
+          "Monthly resource pools. Its Personal plan is listed as 2 vCPUs, 4 GiB memory, $15 a month."
+        ]
+      ],
+      "mcp": {
+        "v": "Yes: hosted MCP server where agents create, run and delete VMs",
+        "src": "https://exe.dev/deploy/exe-mcp"
+      }
+    },
+    {
+      "slug": "novita",
+      "name": "Novita Agent Sandbox",
+      "logo": "novita.svg",
+      "homepage": "https://novita.ai/sandbox",
+      "tags": [
+        "hosted"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "agent sandboxes",
+      "what_it_is": "A managed cloud runtime where AI agents run code, use a browser and control a desktop in isolated sandboxes.",
+      "answer_short": "Novita runs agent sandboxes on its cloud, billed per second; yass runs them on your own server.",
+      "answer": "Novita Agent Sandbox is a managed cloud runtime where agents run code, browse and use a desktop, billed per second. yass runs isolated sandboxes for AI agents on a Linux server you own or rent, so sandboxes, files and model keys stay on your machines. Pick Novita for pay-per-second sandboxes with memory pause; pick yass when the work can't leave your hardware.",
+      "runs_where": {
+        "v": "Novita's cloud. Enterprise offers custom regions or dedicated infrastructure",
+        "src": "https://novita.ai/sandbox"
+      },
+      "isolation": {
+        "v": "System-level separation: own filesystem, process space and network stack. Technology not named",
+        "src": "https://docs.novita.ai/guides/sandbox-faq-isolation.md"
+      },
+      "pricing": {
+        "v": "Pay as you go, per second: $0.0000098 per vCPU-second",
+        "src": "https://docs.novita.ai/guides/sandbox-pricing.md"
+      },
+      "open_source": "not published",
+      "persistence": {
+        "v": "Pause and resume with memory, snapshots, templates",
+        "src": [
+          "https://docs.novita.ai/guides/sandbox-overview",
+          "https://docs.novita.ai/guides/sandbox-snapshot.md"
+        ]
+      },
+      "gpu": "not published",
+      "browser": {
+        "v": "Browser use and a virtual desktop over VNC",
+        "src": "https://docs.novita.ai/guides/sandbox-integrations-desktop.md"
+      },
+      "pick_yass": [
+        "Your code has to stay on machines you control.",
+        "You run many agents and want one flat server bill, not a per-second meter.",
+        "You want to check which isolation every sandbox gets, on hardware you control."
+      ],
+      "pick_them": [
+        "You don't want to run a server.",
+        "You need pause and resume that keeps memory.",
+        "You want a free tier to try sandboxes."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to Novita Agent Sandbox?",
+          "Yes, for running AI agents in isolated sandboxes. Novita runs them on its cloud; yass runs them on a Linux server you own or rent."
+        ],
+        [
+          "Can I self-host Novita Agent Sandbox?",
+          "Novita's public pages mention custom regions and dedicated infrastructure on Enterprise, but not self-hosting."
+        ],
+        [
+          "How does Novita Agent Sandbox charge?",
+          "Pay as you go, billed per second, listed at $0.0000098 per vCPU-second plus memory."
+        ]
+      ],
+      "mcp": "not published"
+    },
+    {
+      "slug": "freestyle",
+      "name": "Freestyle",
+      "logo": "freestyle.svg",
+      "homepage": "https://www.freestyle.sh",
+      "tags": [
+        "hosted"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "agent VMs",
+      "what_it_is": "Full Linux VMs for AI agents in the cloud, built for long tasks, with live cloning of running machines.",
+      "answer_short": "Freestyle hosts full Linux VMs with live forking; yass runs agent sandboxes on your own server.",
+      "answer": "Freestyle hosts full Linux VMs for AI agents, with snapshots that include memory and live forks of running machines. yass runs isolated sandboxes for agents on a Linux server you own or rent, with one command to set up and keys that never enter a sandbox. Pick Freestyle for live VM forking at cloud scale; pick yass to keep agents on your own hardware.",
+      "runs_where": {
+        "v": "Freestyle's cloud. Freestyle Metal: dedicated servers on Freestyle",
+        "src": "https://www.freestyle.sh/metal"
+      },
+      "isolation": {
+        "v": "Full Linux VM with its own kernel and nested virtualization",
+        "src": "https://www.freestyle.sh/products/vms"
+      },
+      "pricing": {
+        "v": "Free, Hobby $50/mo and Pro $500/mo plans. vCPU $0.04032 per hour",
+        "src": "https://www.freestyle.sh/pricing"
+      },
+      "open_source": {
+        "v": "SDKs and templates only; the VM platform isn't",
+        "src": "https://github.com/freestyle-sh"
+      },
+      "persistence": {
+        "v": "Snapshots with memory, live fork of running VMs, hibernate and resume",
+        "src": "https://www.freestyle.sh/products/vms"
+      },
+      "gpu": {
+        "v": "In beta, by request",
+        "src": "https://www.freestyle.sh/docs/guides/run-gpu-workloads-in-a-sandbox"
+      },
+      "browser": {
+        "v": "Headless or headed Chromium, and a GNOME desktop over noVNC",
+        "src": [
+          "https://www.freestyle.sh/products/vms",
+          "https://www.freestyle.sh/docs/guides/run-gnome-in-a-sandbox"
+        ]
+      },
+      "pick_yass": [
+        "Your code has to stay on machines you control.",
+        "You already have a server and want agents on it today.",
+        "You want a browser and live desktop with one flag."
+      ],
+      "pick_them": [
+        "You need live forks of running VMs, memory included.",
+        "You need nested virtualization inside the sandbox.",
+        "You don't want to run a server."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to Freestyle?",
+          "Yes, for giving each AI agent an isolated Linux machine. Freestyle hosts VMs on its cloud; yass runs sandboxes on a server you own or rent."
+        ],
+        [
+          "Can I self-host Freestyle?",
+          "Freestyle Metal gives you dedicated servers on Freestyle. Its public pages don't describe running it on your own hardware."
+        ],
+        [
+          "How does Freestyle charge?",
+          "Free, Hobby ($50/mo) and Pro ($500/mo) plans with included usage, then hourly rates such as $0.04032 per vCPU-hour."
+        ]
+      ],
+      "mcp": "not published"
+    },
+    {
+      "slug": "fly-sprites",
+      "name": "Sprites by Fly.io",
+      "logo": "sprites.svg",
+      "homepage": "https://fly.io/sprites/",
+      "tags": [
+        "hosted"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "agent computers",
+      "what_it_is": "Persistent Linux computers for agents on Fly.io that sleep when idle and wake with state intact.",
+      "answer_short": "Sprites are Fly.io-hosted microVMs that sleep when idle; yass runs agent sandboxes on your own server.",
+      "answer": "Sprites are persistent Linux computers for agents on Fly.io, each in a dedicated microVM that sleeps when idle and bills per second. yass runs isolated sandboxes for AI agents on a Linux server you own or rent. Pick Sprites for computers that sleep when idle and answer on their own URL; pick yass when code and keys have to stay on your machines.",
+      "runs_where": {
+        "v": "Fly.io only",
+        "src": "https://fly.io/sprites/"
+      },
+      "isolation": {
+        "v": "Hardware-level isolation in a dedicated microVM",
+        "src": "https://docs.fly.io/sprites/index.md"
+      },
+      "pricing": {
+        "v": "Per second, free when idle: $0.0385 / CPU-hour",
+        "src": "https://fly.io/sprites/"
+      },
+      "open_source": "not published",
+      "persistence": {
+        "v": "100 GB persistent volume, checkpoints and restore, sleep and wake",
+        "src": [
+          "https://fly.io/sprites/",
+          "https://docs.fly.io/sprites/concepts/checkpoints.md"
+        ]
+      },
+      "gpu": "not published",
+      "browser": {
+        "v": "Only in the Cursor integration: an optional Xfce desktop and Google Chrome",
+        "src": "https://docs.fly.io/sprites/integrations/cursor-cloud-agents.md"
+      },
+      "pick_yass": [
+        "Your code has to stay on machines you control.",
+        "You want a browser and live desktop with one flag.",
+        "You want one flat server bill however long agents run."
+      ],
+      "pick_them": [
+        "You want compute that costs nothing while idle.",
+        "You want each computer on its own URL.",
+        "You already run on Fly.io."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to Sprites?",
+          "Yes, for giving AI agents persistent isolated computers. Sprites run on Fly.io; yass runs sandboxes on a Linux server you own or rent."
+        ],
+        [
+          "Can I self-host Sprites?",
+          "Sprites' public pages describe Fly.io hosting only and don't mention self-hosting."
+        ],
+        [
+          "How do Sprites charge?",
+          "Per second, with compute free while idle. CPU is listed at $0.0385 per CPU-hour, plus memory."
+        ]
+      ],
+      "mcp": {
+        "v": "Yes: the Fly MCP server creates and controls Sprites. The older Sprites MCP server is deprecated",
+        "src": "https://docs.fly.io/sprites/integrations/remote-mcp"
+      }
+    },
+    {
+      "slug": "e2b",
+      "name": "E2B",
+      "logo": "e2b.png",
+      "homepage": "https://e2b.dev",
+      "tags": [
+        "hosted",
+        "self-hosted",
+        "open-source"
+      ],
+      "tag_label": "Hosted + open source",
+      "kind_label": "AI sandboxes",
+      "what_it_is": "On-demand cloud Linux VMs that AI agents use to run code, with an open-source runtime you can self-host.",
+      "answer_short": "E2B runs Firecracker sandboxes on its cloud and open-sources the infra; yass is a CLI that runs them on your own server.",
+      "answer": "E2B runs Firecracker microVM sandboxes on its cloud, billed per second, and publishes its infrastructure as open source under Apache-2.0. yass runs isolated sandboxes for AI agents on a Linux server you own or rent, set up with one command and with model keys kept out of every sandbox. Pick E2B for a managed SDK with memory pause and resume, or an open-source stack you'll operate; pick yass for agents on one server with no infrastructure to run.",
+      "runs_where": {
+        "v": "E2B's cloud. Self-host with Docker Compose on one KVM host, Terraform on GCP, AWS or Azure, or Kubernetes",
+        "src": "https://github.com/e2b-dev/runtime"
+      },
+      "isolation": {
+        "v": "Firecracker microVM per sandbox",
+        "src": "https://github.com/e2b-dev/runtime"
+      },
+      "pricing": {
+        "v": "Hobby $0, Pro $150/month, plus $0.000014 per vCPU-second",
+        "src": "https://e2b.dev/pricing"
+      },
+      "open_source": {
+        "v": "Yes, Apache-2.0 (E2B Runtime)",
+        "src": "https://github.com/e2b-dev/runtime"
+      },
+      "persistence": {
+        "v": "Pause and resume with memory, snapshots, forking",
+        "src": "https://docs.e2b.dev/"
+      },
+      "gpu": {
+        "v": "No, CPU only",
+        "src": "https://e2b.dev/pricing"
+      },
+      "browser": {
+        "v": "E2B Desktop: virtual Linux desktops with VNC access",
+        "src": "https://docs.e2b.dev/llms.txt"
+      },
+      "pick_yass": [
+        "You want to put agents on a server you already have, from your laptop.",
+        "You want model keys kept out of every sandbox by a built-in proxy.",
+        "You don't want to run self-hosting infrastructure."
+      ],
+      "pick_them": [
+        "You want a managed SDK with memory pause and resume.",
+        "You want an open-source Firecracker stack and can run PostgreSQL, Redis and ClickHouse.",
+        "You want Firecracker microVM isolation today."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to E2B?",
+          "Yes, for running AI agents in isolated sandboxes. E2B is mainly a hosted cloud with an open-source self-host option; yass runs on a Linux server you own or rent, set up with one command."
+        ],
+        [
+          "Can I self-host E2B?",
+          "Yes. The open-source E2B Runtime runs with Docker Compose on one Linux host with KVM, with Terraform on GCP, AWS or Azure, or on Kubernetes. It uses PostgreSQL, Redis, ClickHouse and object storage."
+        ],
+        [
+          "How does E2B charge?",
+          "Hobby ($0) and Pro ($150/month) plans, plus per-second compute listed at $0.000014 per vCPU-second."
+        ]
+      ],
+      "mcp": {
+        "v": "Had one: its MCP server repo is archived and no longer maintained",
+        "src": "https://github.com/e2b-dev/mcp-server"
+      }
+    },
+    {
+      "slug": "daytona",
+      "name": "Daytona",
+      "logo": "daytona.png",
+      "homepage": "https://www.daytona.io",
+      "tags": [
+        "hosted",
+        "gpu"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "agent sandboxes",
+      "what_it_is": "A sandbox runtime that gives AI agents Linux, Windows, macOS or GPU computers to run generated code.",
+      "answer_short": "Daytona hosts container, VM and GPU sandboxes and moved development private; yass runs on your own server.",
+      "answer": "Daytona hosts container, VM and GPU sandboxes for AI agents, billed per second, and lets you bring your own compute under its control plane. Its README says core development moved to a private codebase in June 2026, and the open-source repo was archived in October 2026. yass runs isolated sandboxes on a Linux server you own or rent, with no outside control plane. Pick Daytona for GPUs or Windows and macOS sandboxes; pick yass for agents fully on your hardware.",
+      "runs_where": {
+        "v": "Daytona's cloud. Bring Your Own Compute runs nodes in your regions under Daytona's control plane",
+        "src": "https://www.daytona.io/docs/en/bring-your-own-compute"
+      },
+      "isolation": {
+        "v": "Containers with dedicated namespaces, or full VMs with their own kernel",
+        "src": "https://www.daytona.io/docs/en/isolation"
+      },
+      "pricing": {
+        "v": "Pay as you go, per second, $200 free compute. vCPU $0.0504/hour",
+        "src": "https://www.daytona.io/pricing"
+      },
+      "open_source": {
+        "v": "No longer. Development moved to a private codebase in June 2026; repo archived Oct 3, 2026. Last public code AGPL-3.0",
+        "src": [
+          "https://github.com/daytonaio/daytona",
+          "https://github.com/daytonaio/daytona/blob/v0.190.0/LICENSE"
+        ]
+      },
+      "persistence": {
+        "v": "Snapshots, archive, volumes, VM fork and pause with memory",
+        "src": "https://www.daytona.io/docs/en/persistence"
+      },
+      "gpu": {
+        "v": "Yes, NVIDIA and AMD",
+        "src": "https://www.daytona.io/docs"
+      },
+      "browser": {
+        "v": "Computer use on Linux and Windows desktops, VNC",
+        "src": "https://www.daytona.io/docs/en/computer-use"
+      },
+      "pick_yass": [
+        "You want everything on your server, with no outside control plane.",
+        "You want model keys kept out of every sandbox.",
+        "You want a flat server bill instead of per-second rates."
+      ],
+      "pick_them": [
+        "You need GPU sandboxes.",
+        "You need Windows or macOS sandboxes.",
+        "You want a managed service with $200 of free compute to start."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to Daytona?",
+          "Yes, for running AI agents in isolated sandboxes. Daytona hosts them, or runs your nodes under its control plane; yass runs entirely on a Linux server you own or rent."
+        ],
+        [
+          "Is Daytona still open source?",
+          "No longer for current development. Daytona's README says core development moved to a private codebase in June 2026, and GitHub shows the repo archived on Oct 3, 2026. The last public code is AGPL-3.0."
+        ],
+        [
+          "How does Daytona charge?",
+          "Pay as you go, billed per second, with $200 of free compute. vCPU is listed at $0.0504 per hour."
+        ]
+      ],
+      "mcp": {
+        "v": "Yes: MCP server in the Daytona CLI with sandbox, file, git and exec tools",
+        "src": "https://www.daytona.io/docs/en/mcp"
+      }
+    },
+    {
+      "slug": "blaxel",
+      "name": "Blaxel",
+      "logo": "blaxel.svg",
+      "homepage": "https://blaxel.ai",
+      "tags": [
+        "hosted"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "agent sandboxes",
+      "what_it_is": "Infrastructure for AI agents built around fast-starting microVM sandboxes that scale to zero and resume from standby.",
+      "answer_short": "Blaxel hosts microVM sandboxes that resume from standby; yass runs agent sandboxes on your own server.",
+      "answer": "Blaxel hosts microVM sandboxes for AI agents in EU and US regions that sit in standby and resume in under 25 ms, billed on active use. yass runs isolated sandboxes on a Linux server you own or rent, with model keys that never enter a sandbox. Pick Blaxel for near-instant resume with no idle compute bill; pick yass when your code has to stay on your machines.",
+      "runs_where": {
+        "v": "Blaxel's cloud, Europe and US regions. Custom plan: bring your own compute",
+        "src": [
+          "https://blaxel.ai/",
+          "https://blaxel.ai/pricing"
+        ]
+      },
+      "isolation": {
+        "v": "Individual microVM per sandbox",
+        "src": "https://blaxel.ai/"
+      },
+      "pricing": {
+        "v": "Usage-based: $0.0000115 / GB RAM · second, standby billed as storage",
+        "src": "https://blaxel.ai/pricing"
+      },
+      "open_source": {
+        "v": "Partly: SDKs, sandbox images and MCP server are MIT. The platform isn't",
+        "src": "https://docs.blaxel.ai/llms-full.txt"
+      },
+      "persistence": {
+        "v": "Standby and resume in under 25 ms, snapshots, forking, volumes",
+        "src": "https://docs.blaxel.ai/Sandboxes/Overview"
+      },
+      "gpu": "not published",
+      "browser": {
+        "v": "Pre-built images for headless Chromium, Playwright and an XFCE desktop with VNC",
+        "src": "https://docs.blaxel.ai/llms-full.txt"
+      },
+      "pick_yass": [
+        "Your code has to stay on machines you control.",
+        "You want a browser and live desktop with one flag.",
+        "You want one flat server bill."
+      ],
+      "pick_them": [
+        "You want sandboxes that resume in milliseconds.",
+        "You don't want to pay for idle compute.",
+        "You want EU and US regions without running servers."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to Blaxel?",
+          "Yes, for running AI agents in isolated sandboxes. Blaxel hosts microVMs on its cloud; yass runs sandboxes on a Linux server you own or rent."
+        ],
+        [
+          "Can I self-host Blaxel?",
+          "Blaxel's Custom plan offers bring-your-own-compute connected to Blaxel's control plane. Plain self-hosting isn't described."
+        ],
+        [
+          "How does Blaxel charge?",
+          "By usage, on active CPU by allocated memory, listed at $0.0000115 per GB RAM-second. Standby is billed only as snapshot storage."
+        ]
+      ],
+      "mcp": {
+        "v": "Yes: MCP server with tools to create, list and delete sandboxes",
+        "src": "https://github.com/blaxel-ai/blaxel-mcp-server"
+      }
+    },
+    {
+      "slug": "cloudflare-sandbox",
+      "name": "Cloudflare Sandbox SDK",
+      "logo": "cloudflare.svg",
+      "homepage": "https://developers.cloudflare.com/sandbox/",
+      "tags": [
+        "hosted",
+        "open-source"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "code sandboxes",
+      "what_it_is": "An SDK that runs untrusted or generated code from a Worker in Cloudflare Containers or Dynamic Workers.",
+      "answer_short": "Cloudflare's Sandbox SDK runs code in Cloudflare Containers from a Worker; yass runs agent sandboxes on your own server.",
+      "answer": "Cloudflare's Sandbox SDK runs generated code from a Worker in Cloudflare Containers, each a microVM, on a Workers Paid plan. The SDK is Apache-2.0; the platform runs only on Cloudflare. yass runs isolated sandboxes for AI agents on a Linux server you own or rent. Pick Cloudflare when your app already lives on Workers; pick yass to run agents on your own hardware.",
+      "runs_where": {
+        "v": "Cloudflare only, via Workers and Durable Objects",
+        "src": "https://developers.cloudflare.com/sandbox/"
+      },
+      "isolation": {
+        "v": "Each Container instance is a microVM with its own kernel and network",
+        "src": "https://developers.cloudflare.com/sandbox/"
+      },
+      "pricing": {
+        "v": "In the $5/month Workers Paid plan, then + $0.000020 per additional vCPU-second",
+        "src": "https://developers.cloudflare.com/containers/platform/pricing/"
+      },
+      "open_source": {
+        "v": "SDK yes, Apache-2.0. The Containers platform no",
+        "src": "https://github.com/cloudflare/sandbox-sdk"
+      },
+      "persistence": {
+        "v": "Snapshots, directory backups to R2, bucket mounts",
+        "src": [
+          "https://github.com/cloudflare/sandbox-sdk",
+          "https://developers.cloudflare.com/sandbox/files/save-and-restore-a-workspace/"
+        ]
+      },
+      "gpu": "not published",
+      "browser": {
+        "v": "Browser terminal and preview URLs, no desktop",
+        "src": "https://github.com/cloudflare/sandbox-sdk"
+      },
+      "pick_yass": [
+        "Your code has to stay on machines you control.",
+        "You want long-running coding agents, not request-driven code runs.",
+        "You want a browser and live desktop in the sandbox."
+      ],
+      "pick_them": [
+        "Your app already runs on Cloudflare Workers.",
+        "You want sandboxes started from a Worker request.",
+        "You want preview URLs on Cloudflare's network."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to Cloudflare's Sandbox SDK?",
+          "For AI coding agents, yes. Cloudflare runs sandboxes in its Containers platform from a Worker; yass runs them on a Linux server you own or rent."
+        ],
+        [
+          "Can I self-host Cloudflare's Sandbox SDK?",
+          "The SDK is open source under Apache-2.0, but it runs on Cloudflare's Workers and Containers platform."
+        ],
+        [
+          "How does Cloudflare's Sandbox SDK charge?",
+          "Through Containers pricing: usage included in the $5/month Workers Paid plan, then per-second CPU, memory and disk."
+        ]
+      ],
+      "mcp": {
+        "v": "Cloudflare's Container MCP server starts a sandbox dev environment; the Sandbox SDK docs don't list one",
+        "src": "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/"
+      }
+    },
+    {
+      "slug": "modal",
+      "name": "Modal Sandboxes",
+      "logo": "modal.svg",
+      "homepage": "https://modal.com",
+      "tags": [
+        "hosted",
+        "gpu"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "code sandboxes",
+      "what_it_is": "Secure containers on Modal's cloud for running untrusted code, with optional GPUs.",
+      "answer_short": "Modal Sandboxes run gVisor containers with optional GPUs on Modal's cloud; yass runs agent sandboxes on your own server.",
+      "answer": "Modal Sandboxes are secure containers on Modal's cloud, isolated with gVisor or microVMs, with optional GPUs and per-second billing. yass also uses gVisor, but runs every sandbox on a Linux server you own or rent, with model keys kept out of the sandbox. Pick Modal for short or GPU workloads; pick yass for long-running agents on your own hardware.",
+      "runs_where": {
+        "v": "Modal's cloud. Self-hosting not published",
+        "src": "https://modal.com/docs/guide/security"
+      },
+      "isolation": {
+        "v": "gVisor or microVMs",
+        "src": "https://modal.com/docs/guide/security"
+      },
+      "pricing": {
+        "v": "Per second: $0.00003942 / core / sec (1 core = 2 vCPU)",
+        "src": "https://modal.com/pricing"
+      },
+      "open_source": {
+        "v": "Client library and CLI only. The platform isn't",
+        "src": "https://modal.com/docs/guide/security"
+      },
+      "persistence": {
+        "v": "Filesystem, directory and memory snapshots, volumes. Max lifetime 24 hours",
+        "src": "https://modal.com/docs/guide/sandboxes"
+      },
+      "gpu": {
+        "v": "Yes",
+        "src": "https://modal.com/docs/guide/sandbox-resources"
+      },
+      "browser": {
+        "v": "No built-in browser. Docs examples run a Linux desktop and Chromium over VNC",
+        "src": "https://modal.com/docs/examples/computer_use_linux_desktop"
+      },
+      "pick_yass": [
+        "Your code has to stay on machines you control.",
+        "Sandboxes never expire, so an agent can keep working past a 24-hour cap.",
+        "You want a browser and live desktop with one flag."
+      ],
+      "pick_them": [
+        "You need GPUs in the sandbox.",
+        "You want per-second billing for short runs.",
+        "You already run Python on Modal."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to Modal Sandboxes?",
+          "Yes, for running AI agents in isolated sandboxes. Both can use gVisor, but Modal runs them on its cloud and yass runs them on a Linux server you own or rent."
+        ],
+        [
+          "Can I self-host Modal?",
+          "Modal's public pages describe its own cloud and don't describe self-hosting."
+        ],
+        [
+          "How do Modal Sandboxes charge?",
+          "Per second, listed at $0.00003942 per core per second, where Modal counts one physical core as 2 vCPU."
+        ]
+      ],
+      "mcp": "not published"
+    },
+    {
+      "slug": "aws-agentcore",
+      "name": "Amazon Bedrock AgentCore",
+      "logo": "aws.png",
+      "homepage": "https://aws.amazon.com/bedrock/agentcore/",
+      "tags": [
+        "hosted",
+        "gpu"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "agent runtimes",
+      "what_it_is": "AWS's managed service for hosting agents in per-session microVMs, with built-in code and browser sandboxes.",
+      "answer_short": "AgentCore hosts agent sessions in microVMs on AWS; yass runs agent sandboxes on your own server.",
+      "answer": "Amazon Bedrock AgentCore hosts agents on AWS, giving each session its own microVM, with managed Code Interpreter and Browser tools billed per vCPU-hour and GB-hour. yass runs isolated sandboxes for AI agents on a Linux server you own or rent, and can start that server on AWS for you with yass server up --aws. Pick AgentCore for a fully managed AWS service under IAM; pick yass for long-running coding agents on your own box.",
+      "runs_where": {
+        "v": "AWS only, as a managed service",
+        "src": "https://aws.amazon.com/bedrock/agentcore/"
+      },
+      "isolation": {
+        "v": "Runtime: a dedicated microVM per session. Code Interpreter: a containerized environment",
+        "src": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html"
+      },
+      "pricing": {
+        "v": "Per vCPU-hour and GB-hour. Code Interpreter: $0.0895 per vCPU-hour",
+        "src": "https://aws.amazon.com/bedrock/agentcore/pricing/"
+      },
+      "open_source": "not published",
+      "persistence": {
+        "v": "Ephemeral by default, optional session storage. Sessions up to 8 hours on microVMs or 14 days on Instances",
+        "src": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html"
+      },
+      "gpu": {
+        "v": "Yes, on Runtime Instances",
+        "src": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html"
+      },
+      "browser": {
+        "v": "AgentCore Browser with Live View and session recording",
+        "src": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html"
+      },
+      "pick_yass": [
+        "You want sandboxes on one server you control.",
+        "You want snapshots and forks of a full Linux machine.",
+        "You want a flat server bill instead of per-hour rates."
+      ],
+      "pick_them": [
+        "You want a fully managed AWS service.",
+        "You already build on Amazon Bedrock.",
+        "You want a managed browser with Live View and session recording."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to Amazon Bedrock AgentCore?",
+          "For AI coding agents, yes. AgentCore hosts agent sessions on AWS; yass runs sandboxes on a Linux server you own or rent, including one it starts on AWS for you."
+        ],
+        [
+          "Can I self-host AgentCore?",
+          "No. AWS describes AgentCore as a managed service."
+        ],
+        [
+          "How does AgentCore charge?",
+          "Per vCPU-hour and GB-hour, with separate rates for Runtime, Code Interpreter and Browser. Code Interpreter CPU is listed at $0.0895 per vCPU-hour."
+        ]
+      ],
+      "mcp": {
+        "v": "Yes: AgentCore MCP server starts Code Interpreter sessions and runs code",
+        "src": "https://awslabs.github.io/mcp/servers/amazon-bedrock-agentcore-mcp-server"
+      }
+    },
+    {
+      "slug": "runloop",
+      "name": "Runloop",
+      "logo": "runloop.svg",
+      "homepage": "https://runloop.ai",
+      "tags": [
+        "hosted"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "agent devboxes",
+      "what_it_is": "A managed platform of isolated Linux sandboxes, called Devboxes, for running AI coding agents.",
+      "answer_short": "Runloop hosts microVM Devboxes for coding agents; yass runs agent sandboxes on your own server.",
+      "answer": "Runloop hosts isolated Linux Devboxes for AI coding agents in micro-VMs, on a plan fee plus usage, with VPC deployment on Enterprise. yass runs isolated sandboxes for agents on a Linux server you own or rent, with model keys kept out of every sandbox. Pick Runloop for managed devboxes with snapshots and branching; pick yass to keep agents on your own hardware.",
+      "runs_where": {
+        "v": "Runloop's cloud. Enterprise: deploy to your own AWS, GCP or Azure VPC",
+        "src": "https://runloop.ai/pricing"
+      },
+      "isolation": {
+        "v": "Micro-VMs with hardware-level boundaries between tenants",
+        "src": "https://runloop.ai"
+      },
+      "pricing": {
+        "v": "Basic free, Pro $250/month, plus usage. CPU $0.108 per CPU-hr",
+        "src": "https://runloop.ai/pricing"
+      },
+      "open_source": "not published",
+      "persistence": {
+        "v": "Disk snapshots and branching. Suspend and resume on Pro. Memory isn't kept",
+        "src": "https://runloop.ai/pricing"
+      },
+      "gpu": {
+        "v": "Optional GPU listed in the docs, no published price",
+        "src": "https://docs.runloop.ai/llms.txt"
+      },
+      "browser": {
+        "v": "Built-in Playwright browser and Ubuntu desktop in a Devbox, plus partner browsers",
+        "src": [
+          "https://docs.runloop.ai/docs/devboxes/capabilities/browser",
+          "https://docs.runloop.ai/docs/devboxes/capabilities/computer"
+        ]
+      },
+      "pick_yass": [
+        "Your code has to stay on machines you control, without an Enterprise contract.",
+        "You want a browser and live desktop with one flag.",
+        "You want one flat server bill."
+      ],
+      "pick_them": [
+        "You want managed devboxes with snapshot branching.",
+        "You don't want to run a server.",
+        "You're buying Enterprise and want it in your VPC."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to Runloop?",
+          "Yes, for running AI coding agents in isolated sandboxes. Runloop hosts Devboxes; yass runs sandboxes on a Linux server you own or rent."
+        ],
+        [
+          "Can I self-host Runloop?",
+          "Runloop's Enterprise plan deploys into your own AWS, GCP or Azure VPC. Its public pages don't describe self-hosting outside that."
+        ],
+        [
+          "How does Runloop charge?",
+          "A plan fee plus usage: Basic is free, Pro is $250/month. Devbox CPU is listed at $0.108 per CPU-hour."
+        ]
+      ],
+      "mcp": {
+        "v": "Yes: MCP server in the Runloop CLI to list and create devboxes",
+        "src": "https://docs.runloop.ai/docs/tools/rl-cli"
+      }
+    },
+    {
+      "slug": "vercel-sandbox",
+      "name": "Vercel Sandbox",
+      "logo": "vercel.png",
+      "homepage": "https://vercel.com/docs/sandbox",
+      "tags": [
+        "hosted"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "code sandboxes",
+      "what_it_is": "Vercel's managed service for running untrusted or agent-written code in isolated Linux microVMs.",
+      "answer_short": "Vercel Sandbox runs Firecracker microVMs on Vercel's cloud; yass runs agent sandboxes on your own server.",
+      "answer": "Vercel Sandbox runs untrusted or agent-written code in Firecracker microVMs on Vercel's cloud, in 19 regions, billed on active CPU and memory. yass runs isolated sandboxes for AI agents on a Linux server you own or rent. Pick Vercel Sandbox when your app already deploys on Vercel; pick yass for long-running agents on your own hardware.",
+      "runs_where": {
+        "v": "Vercel's cloud only, in 19 regions",
+        "src": "https://vercel.com/docs/sandbox/pricing"
+      },
+      "isolation": {
+        "v": "Firecracker microVM with its own filesystem and network",
+        "src": "https://vercel.com/docs/sandbox"
+      },
+      "pricing": {
+        "v": "Usage-based. Active CPU $0.128/hour (iad1)",
+        "src": "https://vercel.com/docs/sandbox/pricing"
+      },
+      "open_source": {
+        "v": "The service no. SDK and CLI are public on GitHub",
+        "src": "https://vercel.com/docs/sandbox"
+      },
+      "persistence": {
+        "v": "Auto-save on stop, snapshots, Drives. Sessions up to 24 hours on Pro",
+        "src": "https://vercel.com/docs/sandbox"
+      },
+      "gpu": {
+        "v": "No",
+        "src": "https://vercel.com/kb/guide/vercel-sandbox-vs-modal-sandboxes"
+      },
+      "browser": {
+        "v": "Desktop streaming example with screen-relay, a Vercel Labs add-on. Chrome isn't preinstalled",
+        "src": "https://vercel.com/docs/sandbox/examples/desktop-streaming"
+      },
+      "pick_yass": [
+        "Sandboxes never expire, so an agent can keep working past a 24-hour session.",
+        "Your code has to stay on machines you control.",
+        "You want a browser and live desktop with one flag."
+      ],
+      "pick_them": [
+        "Your app already deploys on Vercel.",
+        "You want sandboxes in many regions without servers.",
+        "You want CPU billed only while it's active."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to Vercel Sandbox?",
+          "Yes, for running AI agents in isolated sandboxes. Vercel runs Firecracker microVMs on its cloud; yass runs sandboxes on a Linux server you own or rent."
+        ],
+        [
+          "Can I self-host Vercel Sandbox?",
+          "No. Vercel's docs describe it as running on Vercel's cloud. Secure Compute can peer with your VPC, but sandboxes still run on Vercel."
+        ],
+        [
+          "How does Vercel Sandbox charge?",
+          "By usage: active CPU, provisioned memory, creations, data transfer and storage. Active CPU is listed at $0.128 per hour in iad1."
+        ]
+      ],
+      "mcp": {
+        "v": "Yes: the Vercel MCP server has tools to create sandboxes and run commands",
+        "src": "https://vercel.com/docs/agent-resources/vercel-mcp/tools/sandboxes"
+      }
+    },
+    {
+      "slug": "morph-cloud",
+      "name": "Morph Cloud",
+      "logo": "morph.png",
+      "homepage": "https://www.morph.so",
+      "tags": [
+        "hosted"
+      ],
+      "tag_label": "Hosted",
+      "kind_label": "agent VMs",
+      "what_it_is": "A cloud of programmable VMs and devboxes for AI agents that can be snapshotted and branched in milliseconds.",
+      "answer_short": "Morph Cloud hosts VMs you can snapshot and branch; yass runs agent sandboxes on your own server.",
+      "answer": "Morph Cloud hosts programmable VMs for AI agents that you can snapshot and branch into many copies, on monthly plans built on Morph Compute Units. yass runs isolated sandboxes for agents on a Linux server you own or rent, with snapshots and forks too. Pick Morph to branch VMs at cloud scale; pick yass to keep agents and keys on your own hardware.",
+      "runs_where": {
+        "v": "Morph's cloud only",
+        "src": "https://cloud.morph.so/web/pricing"
+      },
+      "isolation": "not published",
+      "pricing": {
+        "v": "Plans from $0/month, then $0.05 per MCU (1 vCPU-hour + 4 GB RAM-hours + 16 GB disk-hours)",
+        "src": "https://cloud.morph.so/web/pricing"
+      },
+      "open_source": {
+        "v": "Partly: Python and TypeScript SDKs are Apache-2.0. The platform isn't",
+        "src": "https://github.com/morph-labs"
+      },
+      "persistence": {
+        "v": "Snapshots, branching into many instances, pause and resume",
+        "src": "https://cloud.morph.so/docs/documentation/instances/branch"
+      },
+      "gpu": "not published",
+      "browser": {
+        "v": "Browser-based remote desktop listed in the docs",
+        "src": "https://cloud.morph.so/docs/developers"
+      },
+      "pick_yass": [
+        "Your code has to stay on machines you control.",
+        "You want to check which isolation every sandbox gets, on hardware you control.",
+        "You want one flat server bill."
+      ],
+      "pick_them": [
+        "You want to branch one VM into many at cloud scale.",
+        "You don't want to run a server.",
+        "You want compute billed in pooled units."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to Morph Cloud?",
+          "Yes, for running AI agents in isolated machines with snapshots and forks. Morph hosts the VMs; yass runs sandboxes on a Linux server you own or rent."
+        ],
+        [
+          "Can I self-host Morph Cloud?",
+          "Morph's public pages describe its own cloud only."
+        ],
+        [
+          "How does Morph Cloud charge?",
+          "Monthly plans that include Morph Compute Units, then $0.05 per MCU. One MCU is 1 vCPU-hour plus 4 GB RAM-hours plus 16 GB disk-hours."
+        ]
+      ],
+      "mcp": "not published"
+    },
+    {
+      "slug": "opensandbox",
+      "name": "OpenSandbox",
+      "logo": "opensandbox.svg",
+      "homepage": "https://open-sandbox.ai",
+      "tags": [
+        "self-hosted",
+        "open-source",
+        "gpu"
+      ],
+      "tag_label": "Open source",
+      "kind_label": "open-source sandboxes",
+      "what_it_is": "An open-source sandbox platform for AI apps that starts on local Docker and scales on Kubernetes.",
+      "answer_short": "OpenSandbox is an open-source sandbox platform for Docker and Kubernetes; yass is a CLI that runs them on your own server.",
+      "answer": "OpenSandbox is an open-source (Apache-2.0) platform that gives AI apps isolated sandboxes for code, browsers and desktops, starting on local Docker and scaling on Kubernetes with containers, Kata or Firecracker. yass is a CLI and server that turns one Linux box into an agent sandbox host with one command, gVisor isolation and a key-safe model proxy. Pick OpenSandbox to build on an open platform at cluster scale; pick yass to run agents on a server today.",
+      "runs_where": {
+        "v": "Self-host on local Docker, or Kubernetes for scale",
+        "src": "https://github.com/opensandbox-group/OpenSandbox"
+      },
+      "isolation": {
+        "v": "Containers, or VM runtimes (Kata, Firecracker) on Kubernetes",
+        "src": "https://github.com/opensandbox-group/OpenSandbox"
+      },
+      "pricing": {
+        "v": "Free, open source",
+        "src": "https://github.com/opensandbox-group/OpenSandbox"
+      },
+      "open_source": {
+        "v": "Yes, Apache-2.0",
+        "src": "https://github.com/opensandbox-group/OpenSandbox"
+      },
+      "persistence": {
+        "v": "Snapshots, idle auto-pause, memory and disk pause on Fast Sandbox",
+        "src": "https://github.com/opensandbox-group/OpenSandbox"
+      },
+      "gpu": {
+        "v": "Yes: a gpu resource limit in the API, on container, gVisor and Kata runtimes",
+        "src": [
+          "https://github.com/opensandbox-group/OpenSandbox/blob/main/specs/sandbox-lifecycle.yml",
+          "https://github.com/opensandbox-group/OpenSandbox/blob/main/docs/guides/secure-container.md"
+        ]
+      },
+      "browser": {
+        "v": "Browsers and full desktops inside sandboxes",
+        "src": "https://github.com/opensandbox-group/OpenSandbox"
+      },
+      "pick_yass": [
+        "You want one command from your laptop to a ready server.",
+        "You want model keys kept out of every sandbox by a built-in proxy.",
+        "You don't want to run Kubernetes."
+      ],
+      "pick_them": [
+        "You want an Apache-2.0 codebase you can change.",
+        "You already run Kubernetes and want sandboxes on it.",
+        "You need Kata or Firecracker VM isolation today."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to OpenSandbox?",
+          "Both run sandboxes on your own machines. OpenSandbox is an open-source platform for Docker and Kubernetes; yass is a CLI that sets up one Linux server with one command and runs agents on it."
+        ],
+        [
+          "Is OpenSandbox free?",
+          "Yes. It is open source under Apache-2.0."
+        ],
+        [
+          "What do I need to run OpenSandbox?",
+          "Its README lists Docker plus Python 3.10 and uv for local use, and a Kubernetes deployment for production."
+        ]
+      ],
+      "mcp": {
+        "v": "Yes: MCP server to create sandboxes, run commands and edit files",
+        "src": "https://github.com/opensandbox-group/OpenSandbox/blob/main/sdks/mcp/sandbox/python/README.md"
+      }
+    },
+    {
+      "slug": "microsandbox",
+      "name": "Microsandbox",
+      "logo": "microsandbox.png",
+      "homepage": "https://microsandbox.dev",
+      "tags": [
+        "self-hosted",
+        "open-source",
+        "hosted"
+      ],
+      "tag_label": "Open source + hosted",
+      "kind_label": "microVM runtimes",
+      "what_it_is": "An embeddable microVM runtime and library for running untrusted workloads from your own code, locally or on its managed cloud.",
+      "answer_short": "Microsandbox is an open-source microVM library you embed, with a managed cloud; yass is a ready agent sandbox server on your own box.",
+      "answer": "Microsandbox is an open-source (Apache-2.0) microVM runtime built on libkrun that you embed in your own code on Linux, macOS or Windows, or run on its managed cloud. yass is a finished tool for running AI coding agents: one command sets up a Linux server, and each agent gets a gVisor sandbox, a key-safe model proxy, snapshots, forks and an optional browser. Pick Microsandbox to build microVMs into your own product; pick yass to run agents today.",
+      "runs_where": {
+        "v": "Self-host on Linux, macOS (Apple Silicon) or Windows, or use its managed cloud. BYOC on request",
+        "src": [
+          "https://github.com/superradcompany/microsandbox",
+          "https://microsandbox.dev"
+        ]
+      },
+      "isolation": {
+        "v": "Hardware-level isolation in tiny VMs, built on libkrun",
+        "src": "https://github.com/superradcompany/microsandbox"
+      },
+      "pricing": {
+        "v": "Local runtime free and open source. Cloud: Builder $20/mo, Teams $200/mo, vCPU from $0.007 per hour",
+        "src": "https://microsandbox.dev/pricing"
+      },
+      "open_source": {
+        "v": "Yes, Apache-2.0",
+        "src": "https://github.com/superradcompany/microsandbox"
+      },
+      "persistence": {
+        "v": "Fork live sandboxes, save and restore running state, volumes",
+        "src": "https://github.com/superradcompany/microsandbox"
+      },
+      "gpu": "not published",
+      "browser": {
+        "v": "No built-in browser; guides for Browser Use and Playwright",
+        "src": "https://github.com/superradcompany/microsandbox"
+      },
+      "pick_yass": [
+        "You want a ready tool for coding agents, not a library to build on.",
+        "You want model keys kept out of every sandbox by a built-in proxy.",
+        "You want a browser and live desktop with one flag."
+      ],
+      "pick_them": [
+        "You want microVM isolation today.",
+        "You want to embed sandboxes in your own app.",
+        "You want it on macOS or Windows too."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to Microsandbox?",
+          "They solve different layers. Microsandbox is a microVM library you build on; yass is a complete tool that runs AI coding agents in sandboxes on your own server."
+        ],
+        [
+          "Is Microsandbox free?",
+          "The local runtime is, open source under Apache-2.0. Its managed cloud is paid: Builder $20/mo and Teams $200/mo, with a free trial."
+        ],
+        [
+          "What do I need to run Microsandbox?",
+          "Per its README: KVM on Linux, Apple Silicon on macOS, or WHP on Windows. No server or long-running daemon."
+        ]
+      ],
+      "mcp": {
+        "v": "Yes: microsandbox-mcp for sandbox lifecycle, commands and files",
+        "src": "https://github.com/superradcompany/microsandbox-mcp"
+      }
+    },
+    {
+      "slug": "devpod",
+      "name": "DevPod",
+      "logo": "devpod.png",
+      "homepage": "https://devpod.sh",
+      "tags": [
+        "self-hosted",
+        "open-source"
+      ],
+      "tag_label": "Open source",
+      "kind_label": "dev environments",
+      "what_it_is": "A client-only tool that builds reproducible dev environments from devcontainer.json on any backend.",
+      "answer_short": "DevPod builds devcontainer workspaces for people on any backend; yass runs sandboxes built for parallel AI agents.",
+      "answer": "DevPod is an open-source (MPL-2.0) client that builds dev environments from devcontainer.json on your laptop, Kubernetes, an SSH host or a cloud VM, and connects your IDE to them. Its latest release is v0.6.15 from March 10, 2025. yass is built for AI agents instead of people: many sandboxes on one server, gVisor isolation, a key-safe model proxy, and yass run to start agents in parallel. Pick DevPod for devcontainer workspaces in your IDE; pick yass to run AI agents side by side.",
+      "runs_where": {
+        "v": "Your laptop, Kubernetes, any SSH host or a cloud VM",
+        "src": "https://github.com/loft-sh/devpod"
+      },
+      "isolation": {
+        "v": "A separate container per environment",
+        "src": "https://devpod.sh/docs/what-is-devpod"
+      },
+      "pricing": {
+        "v": "Free, open source",
+        "src": "https://github.com/loft-sh/devpod"
+      },
+      "open_source": {
+        "v": "Yes, MPL-2.0",
+        "src": "https://api.github.com/repos/loft-sh/devpod"
+      },
+      "persistence": {
+        "v": "Workspaces with prebuilds and auto shutdown",
+        "src": "https://github.com/loft-sh/devpod"
+      },
+      "gpu": {
+        "v": "Can run on a GPU cloud machine",
+        "src": "https://github.com/loft-sh/devpod"
+      },
+      "browser": {
+        "v": "Connects your local IDE or SSH",
+        "src": "https://github.com/loft-sh/devpod"
+      },
+      "pick_yass": [
+        "You run AI agents, many at once, not one workspace per person.",
+        "You want gVisor isolation and no internet when you say so.",
+        "You want model keys kept out of every sandbox."
+      ],
+      "pick_them": [
+        "You want devcontainer.json workspaces for people.",
+        "You want VS Code or JetBrains attached to the environment.",
+        "You want it on any backend, laptop included."
+      ],
+      "faq": [
+        [
+          "Is yass an alternative to DevPod?",
+          "For AI agents, yes. DevPod builds devcontainer workspaces for people and their IDEs; yass runs isolated sandboxes for many AI agents on one server."
+        ],
+        [
+          "Is DevPod still maintained?",
+          "Its GitHub shows the latest release as v0.6.15 on March 10, 2025."
+        ],
+        [
+          "Is DevPod free?",
+          "Yes. It is open source under MPL-2.0 and needs no server backend."
+        ]
+      ],
+      "mcp": "not published"
+    }
+  ]
+}

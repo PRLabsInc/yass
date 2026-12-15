@@ -1,0 +1,23 @@
+# Binaries
+/bin/
+/dist/
+/yass
+/yassd
+/yass-guest
+
+# OS / Editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Runtime / Local State
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc

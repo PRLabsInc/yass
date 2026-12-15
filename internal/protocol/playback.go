@@ -1,0 +1,118 @@
+package protocol
+
+import "time"
+
+const (
+	PlaybackStatusRunning = "running"
+	PlaybackStatusOK      = "ok"
+	PlaybackStatusFailed  = "failed"
+	PlaybackStatusError   = "error"
+	PlaybackStatusCut     = "cut"
+
+	PlaybackKindBaseline = "baseline"
+	PlaybackKindStep     = "step"
+	PlaybackKindOutside  = "outside"
+	PlaybackKindDuring   = "during"
+
+	PlaybackFileAdded    = "added"
+	PlaybackFileModified = "modified"
+	PlaybackFileDeleted  = "deleted"
+
+	PlaybackMaxOutputBytes = 32 * 1024
+	PlaybackMaxDiffBytes   = 200 * 1024
+	PlaybackMaxBlameLines  = 5000
+	PlaybackMaxSteps       = 500
+)
+
+var PlaybackNotRecorded = []string{
+	"interactive shell sessions (yass ssh)",
+	"browser and computer actions",
+}
+
+type PlaybackFile struct {
+	Path           string `json:"path"`
+	Status         string `json:"status"`
+	Added          int    `json:"added"`
+	Removed        int    `json:"removed"`
+	LastStep       int    `json:"last_step,omitempty"`
+	LastCheckpoint string `json:"last_checkpoint,omitempty"`
+}
+
+type PlaybackCheckpoint struct {
+	ID              string         `json:"id"`
+	Step            int            `json:"step"`
+	Kind            string         `json:"kind"`
+	At              time.Time      `json:"at"`
+	Files           []PlaybackFile `json:"files"`
+	FilesOmitted    int            `json:"files_omitted,omitempty"`
+	ConcurrentSteps []int          `json:"concurrent_steps,omitempty"`
+}
+
+type PlaybackStep struct {
+	Seq         int                  `json:"seq"`
+	StartedAt   time.Time            `json:"started_at"`
+	DurationMS  int64                `json:"duration_ms"`
+	Command     string               `json:"command"`
+	ExitCode    int                  `json:"exit_code"`
+	Status      string               `json:"status"`
+	Stdout      string               `json:"stdout"`
+	Stderr      string               `json:"stderr"`
+	Truncated   bool                 `json:"truncated"`
+	Error       string               `json:"error,omitempty"`
+	Checkpoints []PlaybackCheckpoint `json:"checkpoints"`
+}
+
+type PlaybackSummary struct {
+	Steps        int        `json:"steps"`
+	FailedSteps  int        `json:"failed_steps"`
+	Checkpoints  int        `json:"checkpoints"`
+	FilesChanged int        `json:"files_changed"`
+	FirstAt      *time.Time `json:"first_at,omitempty"`
+	LastAt       *time.Time `json:"last_at,omitempty"`
+	NotRecorded  []string   `json:"not_recorded"`
+}
+
+type PlaybackResponse struct {
+	SandboxID        string          `json:"sandbox_id"`
+	Name             string          `json:"name"`
+	Recording        bool            `json:"recording"`
+	FileStates       bool            `json:"file_states"`
+	FileStatesReason string          `json:"file_states_reason,omitempty"`
+	Baseline         string          `json:"baseline,omitempty"`
+	Summary          PlaybackSummary `json:"summary"`
+	Files            []PlaybackFile  `json:"files"`
+	FilesOmitted     int             `json:"files_omitted,omitempty"`
+	Steps            []PlaybackStep  `json:"steps,omitzero"`
+	NextFrom         int             `json:"next_from,omitempty"`
+}
+
+type PlaybackOptions struct {
+	From     int
+	Limit    int
+	NoSteps  bool
+	NoOutput bool
+}
+
+type PlaybackDiffResponse struct {
+	Checkpoint string `json:"checkpoint"`
+	Parent     string `json:"parent"`
+	Step       int    `json:"step"`
+	Kind       string `json:"kind"`
+	Diff       string `json:"diff"`
+	Truncated  bool   `json:"truncated"`
+}
+
+type PlaybackBlameLine struct {
+	Line       int    `json:"line"`
+	Text       string `json:"text"`
+	Checkpoint string `json:"checkpoint"`
+	Step       int    `json:"step"`
+	Kind       string `json:"kind"`
+}
+
+type PlaybackBlameResponse struct {
+	Path       string              `json:"path"`
+	Checkpoint string              `json:"checkpoint"`
+	Lines      []PlaybackBlameLine `json:"lines"`
+	Truncated  bool                `json:"truncated"`
+}

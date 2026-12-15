@@ -1,0 +1,191 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:"IS";src:url(is-normal.woff2);font-style:normal}
+@font-face{font-family:"IS";src:url(is-italic.woff2);font-style:italic}
+@font-face{font-family:"JB";src:url(JetBrainsMono-Regular.ttf);font-weight:400}
+@font-face{font-family:"JB";src:url(JetBrainsMono-Medium.ttf);font-weight:500}
+@font-face{font-family:"JB";src:url(JetBrainsMono-Bold.ttf);font-weight:700}
+html,body{margin:0;width:1920px;height:1080px;background:#fff;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;font-family:"JB",monospace;color:#161513}
+.sc{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0}
+.sc>*,.a{position:absolute}
+.ttl{left:0;top:78px;width:1920px;text-align:center;font:400 104px/1.05 "IS",Georgia,serif;letter-spacing:-.012em;white-space:nowrap}
+.ttl em,.h1 em{color:#c2561b}
+.box{background:#fff;border:3px solid #e1e0db;border-radius:30px;box-shadow:0 34px 70px -44px rgba(27,26,23,.5);box-sizing:border-box}
+.chip{height:116px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:18px;font-size:44px;font-weight:500;background:#fff;border:3px solid #e1e0db;box-sizing:border-box;box-shadow:0 26px 50px -34px rgba(27,26,23,.5)}
+.pill{height:96px;padding:0 44px;border-radius:999px;display:flex;align-items:center;gap:18px;font-size:44px;font-weight:500;white-space:nowrap;box-sizing:border-box}
+.pill.green{color:#2f7a48;background:#eaf5ee;border:3px solid #bfdcc9}
+.pill.red{color:#b23426;background:#fbecea;border:3px solid #efc7c1}
+.pill.dark{color:#fff;background:#161513;border:3px solid #161513}
+.pill.or{color:#c2561b;background:#fdf1ea;border:3px solid #f0cdb8}
+.dot{width:26px;height:26px;border-radius:50%;background:#3f8f5a;display:inline-block;flex:none}
+.sb{width:400px;height:190px;padding:34px 36px;font-size:46px;font-weight:700}
+.sb small{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:34px;font-weight:400;color:#77756f}
+.lbl{font-size:36px;color:#77756f}
+.lg{width:76px;height:76px;flex:none}
+svg.full{left:0;top:0;width:1920px;height:1080px;overflow:visible}
+.h1{left:0;width:1920px;text-align:center;font:400 112px/1.04 "IS",Georgia,serif;letter-spacing:-.012em}
+.k{color:#7b3fc4}
+</style>
+<div id="stage">
+
+<div class="sc" id="s0">
+  <img id="lg0" src="logo.svg" style="left:660px;top:330px;width:600px">
+  <div id="sub0" class="h1" style="top:650px;font-size:84px">a sandbox for <em>every AI agent</em></div>
+</div>
+
+<div class="sc" id="s1">
+  <div class="ttl">Ask <em>your agent.</em></div>
+  <div id="ask" class="box" style="left:210px;top:300px;width:1500px;height:190px;display:flex;align-items:center;gap:34px;padding:0 50px;font-size:58px;font-weight:500"><svg class="lg" viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="M21 10.5h3v3h-3v3h-1.5v3H18v-3h-1.5v3H15v-3H9v3H7.5v-3H6v3H4.5v-3H3v-3H0v-3h3v-6h18Zm-15 0h1.5v-3H6Zm10.5 0H18v-3h-1.5z"/></svg><span id="typed"></span><span id="caret" style="width:6px;height:70px;background:#c2561b;margin-left:-22px"></span></div>
+  <div id="agents" style="left:210px;top:520px;display:flex;align-items:center;gap:22px;font-size:40px;color:#77756f">works with <svg class="lg" style="width:44px;height:44px" viewBox="0 0 24 24" aria-hidden="true"><path fill="#D97757" d="M21 10.5h3v3h-3v3h-1.5v3H18v-3h-1.5v3H15v-3H9v3H7.5v-3H6v3H4.5v-3H3v-3H0v-3h3v-6h18Zm-15 0h1.5v-3H6Zm10.5 0H18v-3h-1.5z"/></svg><svg class="lg" style="width:44px;height:44px" viewBox="-3.374 -3.433 34.921 34.921" aria-hidden="true"><path fill="#1b1a17" d="M25.9489 10.854C26.5806 8.48721 25.968 5.85728 24.1111 4.0005C22.2544 2.14371 19.6244 1.53106 17.2576 2.16271C15.5236 0.432283 12.9397 -0.352139 10.4032 0.32755C7.86677 1.00724 6.02142 2.97849 5.38482 5.34396C3.01935 5.9804 1.0481 7.82591 0.368566 10.3624C-0.311124 12.8988 0.473299 15.4826 2.20372 17.2166C1.57208 19.5834 2.18473 22.2134 4.04152 24.0701C5.89829 25.927 8.52823 26.5396 10.8951 25.9079C12.6291 27.6384 15.213 28.4228 17.7493 27.7431C20.2857 27.0634 22.1311 25.0921 22.7677 22.7267C25.1333 22.0903 27.1046 20.2447 27.7841 17.7083C28.4638 15.1718 27.6794 12.5881 25.9489 10.854ZM16.3108 4.19745C18.4392 2.96691 21.208 3.2621 23.029 5.08306C24.3143 6.36844 24.8391 8.12667 24.6041 9.79791L18.6092 6.33677C18.3724 6.20006 18.0806 6.20006 17.8438 6.33677L10.8241 10.3897V7.66464C10.8241 7.48081 10.9226 7.30904 11.0817 7.21712L16.3107 4.1976L16.3108 4.19745ZM14.0764 10.2797L17.3288 12.1575V15.9131L14.0764 17.7909L10.8239 15.9131V12.1575L14.0764 10.2797ZM6.67376 7.18129C6.67221 4.72282 8.31227 2.47243 10.7998 1.80602C12.5555 1.3355 14.3406 1.76015 15.6705 2.7993L9.67567 6.26046C9.43886 6.39717 9.29303 6.64989 9.29303 6.92332V15.0291L6.93297 13.6665C6.77386 13.5745 6.67422 13.4032 6.67422 13.2196L6.67376 7.18144V7.18129ZM1.84704 10.7583C2.31757 9.00254 3.57778 7.66881 5.14261 7.0367V13.9588C5.14261 14.2323 5.28843 14.485 5.52524 14.6217L12.545 18.6747L10.1849 20.0373C10.0259 20.1292 9.82765 20.1298 9.66856 20.0379L4.43913 17.0193C2.30923 15.7914 1.18049 13.2458 1.84689 10.7585L1.84704 10.7583ZM11.8419 23.8732C9.71352 25.1038 6.94471 24.8085 5.12376 22.9876C3.83838 21.7022 3.31362 19.944 3.54858 18.2727L9.54344 21.7339C9.7802 21.8706 10.0721 21.8706 10.3089 21.7339L17.3286 17.6809V20.406C17.3286 20.5899 17.2301 20.7617 17.071 20.8535L11.842 23.8731L11.8419 23.8732ZM21.479 20.8894C21.4805 23.3479 19.8404 25.5983 17.3529 26.2646C15.5971 26.7352 13.812 26.3105 12.4822 25.2713L18.477 21.8102C18.7139 21.6735 18.8597 21.4207 18.8597 21.1473V13.0416L21.2198 14.4042C21.3788 14.4961 21.4785 14.6675 21.4785 14.8511L21.479 20.8892V20.8894ZM26.3055 17.3123C25.835 19.0681 24.5748 20.4018 23.0099 21.034V14.1118C23.0099 13.8384 22.8641 13.5857 22.6273 13.4489L15.6075 9.39599L17.9676 8.03337C18.1266 7.94146 18.3249 7.94083 18.484 8.03275L23.7134 11.0513C25.8434 12.2792 26.972 14.8249 26.3056 17.3122L26.3055 17.3123Z"/></svg><svg class="lg" style="width:44px;height:44px" viewBox="0 0 24 24" aria-hidden="true"><path fill="#1b1a17" d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg> Claude Code, Codex and Cursor</div>
+  <div id="t1" class="chip" style="left:210px;top:640px;width:460px">yass_new</div>
+  <div id="t2" class="chip" style="left:730px;top:640px;width:460px">yass_cp</div>
+  <div id="t3" class="chip" style="left:1250px;top:640px;width:460px">yass_exec</div>
+  <div id="ok1" class="pill green" style="left:960px;top:840px"><span class="dot"></span>tests passed</div>
+</div>
+
+<div class="sc" id="s2">
+  <div class="ttl" id="t2a">It runs on <em>your server.</em></div>
+  <div class="ttl" id="t2b">Snapshot once. <em>Fork many.</em></div>
+  <div id="srv" style="left:190px;top:268px;width:1540px;height:740px;border:3px solid #d9d8d2;border-radius:40px;background:#faf9f6;box-sizing:border-box"></div>
+  <div id="srvl" class="lbl" style="left:240px;top:296px">your server</div>
+  <svg class="full a"><path id="f1" d="M1440 580 C1440 650,480 620,480 700" fill="none" stroke="#c2561b" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path id="f2" d="M1440 580 C1440 650,960 620,960 700" fill="none" stroke="#c2561b" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path id="f3" d="M1440 580 L1440 700" fill="none" stroke="#c2561b" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+  <div id="b1" class="box sb" style="left:280px;top:390px">agent-1<small><span class="dot"></span>gVisor</small></div>
+  <div id="b2" class="box sb" style="left:760px;top:390px">agent-2<small><span class="dot"></span>gVisor</small></div>
+  <div id="b3" class="box sb" style="left:1240px;top:390px">tests<small><span class="dot"></span>gVisor</small></div>
+  <div id="k1" class="box sb" style="left:280px;top:700px;border-color:#f0cdb8">tests-1<small><span class="dot"></span>fork</small></div>
+  <div id="k2" class="box sb" style="left:760px;top:700px;border-color:#f0cdb8">tests-2<small><span class="dot"></span>fork</small></div>
+  <div id="k3" class="box sb" style="left:1240px;top:700px;border-color:#f0cdb8">tests-3<small><span class="dot"></span>fork</small></div>
+</div>
+
+<div class="sc" id="s3">
+  <div class="ttl">Keys <em>never enter</em> a sandbox.</div>
+  <svg class="full a"><line x1="660" y1="560" x2="860" y2="560" stroke="#cfcec8" stroke-width="5" stroke-dasharray="4 18" stroke-linecap="round"/><line x1="1340" y1="560" x2="1500" y2="560" stroke="#cfcec8" stroke-width="5" stroke-dasharray="4 18" stroke-linecap="round"/></svg>
+  <div id="ksb" class="box" style="left:200px;top:340px;width:460px;height:440px;padding:36px 40px"><div class="lbl">sandbox</div><div style="margin-top:110px;font-size:40px;font-weight:500;color:#77756f;border:3px dashed #cfcec8;border-radius:20px;padding:22px 0;text-align:center">yass_sbx_…</div><div class="lbl" style="margin-top:22px;font-size:34px;text-align:center">a token, not your key</div></div>
+  <div id="ksv" style="left:860px;top:300px;width:480px;height:520px;border:3px solid #d9d8d2;border-radius:40px;background:#faf9f6;box-sizing:border-box;padding:36px 40px"><div class="lbl">your server</div><div id="key" style="position:absolute;left:150px;top:150px;width:180px;height:180px;border-radius:50%;background:#fdf1ea;border:4px solid #f0cdb8;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="104" height="104" fill="none" stroke="#c2561b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.5 11.5 20 3M16.5 6.5l3 3M14 9l2 2"/></svg></div><div style="position:absolute;left:0;top:370px;width:480px;text-align:center;font-size:44px;font-weight:700">your key</div><div class="lbl" style="position:absolute;left:0;top:432px;width:480px;text-align:center;font-size:30px">stays here</div></div>
+  <div id="kpr" class="box" style="left:1500px;top:440px;width:300px;height:240px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:40px;font-weight:500;line-height:1.3">your<br>model</div>
+  <div id="kd1" style="left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#77756f"></div>
+  <div id="kd2" style="left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#c2561b"></div>
+  <div id="kz" class="pill dark" style="left:960px;top:880px">0 API keys inside any sandbox</div>
+</div>
+
+<div class="sc" id="s4">
+  <div class="ttl">No internet <em>when you say so.</em></div>
+  <svg class="full a"><line id="n1" x1="800" y1="560" x2="1090" y2="560" stroke="#3f8f5a" stroke-width="6" stroke-dasharray="6 22" stroke-linecap="round"/><line id="n2" x1="1110" y1="560" x2="1380" y2="560" stroke="#3f8f5a" stroke-width="6" stroke-dasharray="6 22" stroke-linecap="round"/>
+  <g id="globe" fill="none" stroke="#161513" stroke-width="5"><circle cx="1520" cy="560" r="130"/><ellipse cx="1520" cy="560" rx="56" ry="130"/><line x1="1390" y1="560" x2="1650" y2="560"/><path d="M1408 495 H1632 M1408 625 H1632"/></g></svg>
+  <div id="nsb" class="box sb" style="left:280px;top:430px;width:520px;height:260px;padding:46px 46px;font-size:56px">untrusted<small style="font-size:38px"><span class="dot"></span>gVisor</small></div>
+  <div id="wall" style="left:1088px;top:400px;width:24px;height:320px;border-radius:12px;background:#c0392b;transform-origin:50% 0"></div>
+  <div id="deny" class="pill dark" style="left:540px;top:770px">--network deny</div>
+  <div id="nr" class="pill red" style="left:1380px;top:770px">no route out</div>
+</div>
+
+<div class="sc" id="s5">
+  <div class="ttl">A browser <em>it can drive.</em></div>
+  <div id="bw" class="box" style="left:420px;top:280px;width:1080px;height:640px;overflow:hidden">
+    <div style="height:96px;border-bottom:3px solid #eceae5;display:flex;align-items:center;gap:16px;padding:0 34px;background:#faf9f6"><i style="width:24px;height:24px;border-radius:50%;background:#dddbd5"></i><i style="width:24px;height:24px;border-radius:50%;background:#dddbd5"></i><i style="width:24px;height:24px;border-radius:50%;background:#dddbd5"></i><span style="margin-left:26px;font-size:34px;color:#77756f;background:#fff;border:3px solid #e1e0db;border-radius:999px;padding:8px 34px">localhost:3000</span></div>
+    <div style="position:absolute;left:70px;top:170px;width:620px;height:58px;border-radius:14px;background:#161513"></div>
+    <div style="position:absolute;left:70px;top:266px;width:860px;height:30px;border-radius:10px;background:#e6e4de"></div>
+    <div style="position:absolute;left:70px;top:322px;width:700px;height:30px;border-radius:10px;background:#e6e4de"></div>
+    <div id="btn" style="position:absolute;left:70px;top:430px;width:330px;height:110px;border-radius:22px;background:#c2561b;color:#fff;font-size:44px;font-weight:700;display:flex;align-items:center;justify-content:center">Sign up</div>
+  </div>
+  <div id="rip" style="left:655px;top:765px;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;border:6px solid #c2561b;box-sizing:border-box"></div>
+  <div id="bc" class="pill dark" style="left:1010px;top:690px">browser_click</div>
+  <svg id="cur" class="a" style="left:0;top:0" width="90" height="90" viewBox="0 0 24 24"><path d="M5 2l14 9.5-6.2 1.3L16 20l-3 1.4-3.2-7.2L5 18z" fill="#161513" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  <div id="vf" class="pill green" style="left:960px;top:950px"><span class="dot"></span>yass verify: 0 errors</div>
+</div>
+
+<div class="sc" id="s6">
+  <div class="ttl">Rewind <em>what it did.</em></div>
+  <svg class="full a"><line id="rail" x1="320" y1="390" x2="1600" y2="390" stroke="#d6d6d1" stroke-width="6" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+  <div id="nodes"></div>
+  <div id="hd" style="left:0;top:0;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:9px solid #c2561b;box-sizing:border-box;box-shadow:0 16px 30px -10px rgba(194,86,27,.6)"></div>
+  <div id="e1" class="pill red" style="left:960px;top:500px">exit 1</div>
+  <div id="e0" class="pill green" style="left:1600px;top:500px">exit 0</div>
+  <div id="code" class="box" style="left:260px;top:640px;width:1400px;height:300px;overflow:hidden">
+    <div style="height:86px;border-bottom:3px solid #eceae5;display:flex;align-items:center;justify-content:space-between;padding:0 44px;font-size:38px;font-weight:500">cart.js<span id="asof" style="color:#77756f;font-weight:400;font-size:32px"></span></div>
+    <div id="cl" style="position:absolute;left:0;top:89px;width:1400px;height:211px;display:flex;align-items:center;font-size:58px;font-weight:500"><span id="tag" style="width:230px;margin-left:44px;font-size:38px;border-left:7px solid #3f8f5a;padding-left:20px;box-sizing:border-box;color:#3f8f5a;display:inline-block">step 1</span><span>sum += i.price&nbsp;</span><span id="op" style="display:inline-block;width:70px;height:70px;line-height:66px;text-align:center;border-radius:50%;box-sizing:border-box;border:5px solid transparent;font-weight:700">+</span><span>&nbsp;i.qty;</span></div>
+  </div>
+</div>
+
+<div class="sc" id="s7">
+  <div class="ttl">Watch it <em>in the Mac app.</em></div>
+  <div id="win" class="box" style="left:300px;top:270px;width:1320px;height:760px;overflow:hidden"><img id="appimg" src="app.png" style="width:2300px;display:block;margin:-400px 0 0 -30px"></div>
+</div>
+
+<div class="sc" id="s8">
+  <img id="lg8" src="logo.svg" style="left:780px;top:150px;width:360px">
+  <div class="h1" style="top:340px;font-size:136px">Every AI agent,<br><em>its own sandbox.</em></div>
+  <div id="inst" class="pill dark" style="left:960px;top:800px;height:120px;font-size:46px;padding:0 60px">curl -fsSL https://yass.prlabs.si/install.sh | sh</div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=x=>Math.max(0,Math.min(1,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,p)=>a+(b-a)*p;
+const io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out=x=>1-Math.pow(1-x,3);
+const back=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const SC=[['s0',0,2.6],['s1',2.6,7.2],['s2',7.2,12.6],['s3',12.6,17.2],['s4',17.2,21.2],['s5',21.2,25.4],['s6',25.4,32.6],['s7',32.6,35.8],['s8',35.8,40]];
+const pop=(id,lt,at,cx)=>{const p=seg(lt,at,at+.5),e=$(id);e.style.opacity=seg(lt,at,at+.12);e.style.transform=(cx?'translateX(-50%) ':'')+'scale('+lerp(.55,1,back(p))+')'};
+const rise=(id,lt,at,cx)=>{const p=io(seg(lt,at,at+.6)),e=$(id);e.style.opacity=p;e.style.transform=(cx?'translateX(-50%) ':'')+'translateY('+lerp(46,0,p)+'px)'};
+const TXT='Run the tests in a sandbox';
+const NX=[320,640,960,1280,1600];
+NX.forEach((x,i)=>{const d=document.createElement('div');d.id='nd'+i;d.textContent=i+1;d.style.cssText='position:absolute;left:'+x+'px;top:390px;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;box-sizing:border-box;background:#fff;border:6px solid '+(i==2?'#c0392b':'#b9b8b2')+';color:'+(i==2?'#c0392b':'#161513');$('nodes').appendChild(d)});
+function hx(l){if(l<3.4)return lerp(NX[2],NX[0],io(seg(l,1.9,2.7)));if(l<5.2)return lerp(NX[0],NX[3],io(seg(l,3.5,4.3)));return lerp(NX[3],NX[4],io(seg(l,5.3,5.9)))}
+function setT(t){
+ for(const [id,a,b] of SC){const e=$(id),i=io(seg(t,a,a+.5)),o=1-io(seg(t,b-.45,b));e.style.opacity=t<a||t>=b?0:Math.min(i,o);e.style.transform='translateY('+(lerp(30,0,i)-lerp(0,24,1-o))+'px)';e.style.visibility=t<a||t>=b?'hidden':'visible'}
+ let l=t;
+ $('lg0').style.transform='scale('+lerp(.9,1,out(seg(l,0,.8)))+')';rise('sub0',l,.7);
+ l=t-2.6;
+ rise('ask',l,.25);const n=Math.round(seg(l,.8,2.3)*TXT.length);$('typed').textContent=TXT.slice(0,n);$('caret').style.opacity=l<2.5?(Math.floor(l*3)%2?1:.25):0;$('caret').style.marginLeft=n?'-22px':'0';
+ rise('agents',l,1.0);
+ pop('t1',l,2.5);pop('t2',l,2.8);pop('t3',l,3.1);pop('ok1',l,3.6,1);
+ l=t-7.2;
+ const sv=io(seg(l,.2,.8));$('srv').style.opacity=sv;$('srv').style.transform='scale('+lerp(.96,1,sv)+')';$('srvl').style.opacity=sv;
+ pop('b1',l,.8);pop('b2',l,1.05);pop('b3',l,1.3);
+ const tb=io(seg(l,2.6,3.1));$('t2a').style.opacity=1-tb;$('t2b').style.opacity=tb;
+ ['f1','f2','f3'].forEach((f,i)=>$(f).setAttribute('stroke-dashoffset',1-io(seg(l,2.9+i*.12,3.5+i*.12))));
+ pop('k1',l,3.3);pop('k2',l,3.45);pop('k3',l,3.6);
+ $('b3').style.borderColor=l>2.7?'#c2561b':'#e1e0db';
+ const pulse=1+.25*Math.sin(t*6);document.querySelectorAll('.sb .dot').forEach(d=>d.style.boxShadow='0 0 0 '+(8*pulse)+'px rgba(63,143,90,.16)');
+ l=t-12.6;
+ rise('ksb',l,.3);rise('ksv',l,.5);rise('kpr',l,.7);
+ const c=(l-1.3)%1.6/1.6,on=l>1.3&&l<4.2?1:0;
+ const d1=seg(c,0,.45),d2=seg(c,.5,.95);
+ $('kd1').style.transform='translate('+lerp(660,860,io(d1))+'px,560px)';$('kd1').style.opacity=on*(d1>0&&d1<1?1:0);
+ $('kd2').style.transform='translate('+lerp(1340,1500,io(d2))+'px,560px)';$('kd2').style.opacity=on*(d2>0&&d2<1?1:0);
+ $('key').style.transform='scale('+(1+.05*Math.sin(t*5))+')';
+ pop('kz',l,2.2,1);
+ l=t-17.2;
+ rise('nsb',l,.3);const gl=io(seg(l,.5,1));$('globe').setAttribute('opacity',gl);
+ const cut=io(seg(l,1.9,2.25));
+ $('n1').setAttribute('stroke-dashoffset',-t*60);$('n2').setAttribute('stroke-dashoffset',-t*60);
+ $('n1').setAttribute('opacity',gl*lerp(1,.35,cut));$('n2').setAttribute('opacity',gl*(1-cut));$('n1').setAttribute('stroke',cut>.5?'#c0392b':'#3f8f5a');
+ pop('deny',l,1.4,1);
+ $('wall').style.transform='scaleY('+out(seg(l,1.85,2.2))+')';$('wall').style.opacity=l>1.85?1:0;
+ $('globe').setAttribute('stroke',cut>.5?'#b9b8b2':'#161513');
+ pop('nr',l,2.4,1);
+ l=t-21.2;
+ rise('bw',l,.3);
+ const mv=io(seg(l,1.0,1.9)),cx=lerp(1560,640,mv),cy=lerp(980,770,mv);$('cur').style.transform='translate('+cx+'px,'+cy+'px)';$('cur').style.opacity=seg(l,.9,1.1);
+ const ck=seg(l,2.0,2.6);$('rip').style.transform='scale('+lerp(.2,1.5,out(ck))+')';$('rip').style.opacity=ck>0&&ck<1?1-ck:0;
+ const done=l>2.15;$('btn').style.background=done?'#3f8f5a':'#c2561b';$('btn').textContent=done?'Signed up ✓':'Sign up';$('btn').style.transform='scale('+(1-.06*Math.sin(seg(l,2.0,2.3)*Math.PI))+')';
+ pop('bc',l,1.7);pop('vf',l,2.8,1);
+ l=t-25.4;
+ $('rail').setAttribute('stroke-dashoffset',1-io(seg(l,.3,1.0)));
+ NX.forEach((x,i)=>{const e=$('nd'+i),p=seg(l,.4+i*.13,.85+i*.13);e.style.opacity=seg(l,.4+i*.13,.5+i*.13);const g=i==4?io(seg(l,5.8,6.2)):0;e.style.transform='scale('+lerp(.4,1,back(p))*(1+.12*g)+')';if(i==4){e.style.borderColor=g>.5?'#3f8f5a':'#b9b8b2';e.style.color=g>.5?'#2f7a48':'#161513';e.style.boxShadow=g?'0 0 0 '+(14*g+5*Math.sin(t*6)*g)+'px rgba(63,143,90,.2)':''}});
+ pop('e1',l,1.2,1);
+ const ho=out(seg(l,1.5,1.85));$('hd').style.opacity=ho;$('hd').style.transform='translate('+hx(l)+'px,390px) scale('+lerp(.3,1,back(seg(l,1.5,1.95)))+')';
+ rise('code',l,2.3);
+ $('asof').textContent=l<4.4?'as step 1 left it':(l<5.9?'as step 4 left it':'as step 5 left it');
+ const bug=io(seg(l,3.0,3.3)),fl=seg(l,4.4,4.9),fs=Math.abs(Math.cos(fl*Math.PI));
+ const op=$('op');op.textContent=fl<.5?'+':'*';op.style.color=fl<.5?(bug?'#c0392b':'#161513'):'#2f7a48';op.style.borderColor=fl<.5?'rgba(192,57,43,'+bug+')':'#2f7a48';op.style.background=fl<.5?'rgba(192,57,43,'+(.1*bug)+')':'#eaf5ee';op.style.transform='scaleY('+fs+') scale('+(1+.12*bug*Math.sin(t*7)*(fl<.5?1:0))+')';
+ const tg=$('tag');tg.textContent=fl<.5?'step 1':'step 4';tg.style.transform='scaleY('+fs+')';const tc=fl<.5?(bug?'#c0392b':'#3f8f5a'):'#c2561b';tg.style.color=tc;tg.style.borderLeftColor=tc;tg.style.fontWeight=fl<.5?400:700;
+ pop('e0',l,6.0,1);
+ l=t-32.6;
+ const w=io(seg(l,.3,1)),kb=io(seg(l,.8,3.2));$('win').style.opacity=w;$('win').style.transform='translateY('+lerp(50,0,w)+'px)';$('appimg').style.transform='translate('+lerp(0,-36,kb)+'px,'+lerp(0,-70,kb)+'px)';
+ l=t-35.8;
+ $('lg8').style.transform='scale('+lerp(.9,1,out(seg(l,.1,.8)))+')';pop('inst',l,1.1,1);
+}
+window.setT=setT;
+const q=new URLSearchParams(location.search);setT(parseFloat(q.get('t')||'0'));
+</script>
