@@ -143,7 +143,7 @@ func hostLabel(goos string) string {
 }
 
 func usageText() string {
-	return fmt.Sprintf(`yass %s — Yet Another Sandbox Startup
+	return fmt.Sprintf(`yass %s — every AI agent, its own sandbox
 
 Usage:
   yass init <user@host> [--port 22] [--identity <key>] [--name default]

@@ -34,7 +34,7 @@
     "gpu": "No",
     "browser": "A browser and a live desktop you can watch, with --browser",
     "keys": "Encrypted with AES-256-GCM on your server. Sandboxes only get a scoped yass_sbx_ token that works through the yass proxy and nowhere else.",
-    "version": "v0.1.11",
+    "version": "v0.1.12",
     "features": [
       "Isolated Linux sandboxes for AI coding agents on your own Ubuntu or Debian server",
       "gVisor isolation on top of a hardened container",
