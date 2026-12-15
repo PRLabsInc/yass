@@ -142,6 +142,8 @@ def head(title, desc, path, ld):
   <style>{STYLES}{EXTRA}  </style>
 </head>
 <body>
+<div class="oss-bar" id="oss-bar">yass is open source.<a href="https://github.com/PRLabsInc/yass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>Star on GitHub &rarr;</a><button type="button" aria-label="Dismiss" onclick="this.parentNode.hidden=true;try{{localStorage.setItem('yass-oss-bar','1')}}catch(e){{}}">&times;</button></div>
+<script>try{{if(localStorage.getItem('yass-oss-bar'))document.getElementById('oss-bar').hidden=true}}catch(e){{}}</script>
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/" aria-label="yass by prlabs"><img class="logo" src="/yass-logo.svg" alt="yass" width="64" height="21"><span>by prlabs</span></a>

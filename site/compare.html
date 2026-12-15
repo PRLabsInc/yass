@@ -72,6 +72,13 @@
     h3 { font-family: var(--sans); font-weight: 600; font-size: 1.08rem; line-height: 1.3; letter-spacing: -0.01em; }
     em { font-style: italic; color: var(--accent); font-family: var(--display); }
 
+    .oss-bar { position: relative; background: var(--accent); color: #fff; font-size: 0.92rem; line-height: 1.3; text-align: center; padding: 0.6rem 2.75rem; }
+    .oss-bar a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,0.6); white-space: nowrap; margin-left: 0.5rem; }
+    .oss-bar a:hover { text-decoration-color: #fff; }
+    .oss-bar svg { width: 0.95em; height: 0.95em; vertical-align: -0.1em; margin-right: 0.3rem; }
+    .oss-bar button { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); width: 2rem; height: 2rem; border: 0; background: none; color: #fff; font-size: 1.25rem; line-height: 1; cursor: pointer; border-radius: 6px; }
+    .oss-bar button:hover { background: rgba(255,255,255,0.16); }
+    .oss-bar[hidden] { display: none; }
     .site-header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .site-header .wrap { display: flex; align-items: center; gap: 1.75rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
     .brand { display: inline-flex; align-items: baseline; gap: 0.45rem; text-decoration: none; font-family: var(--display); font-size: 1.85rem; line-height: 1; }
@@ -453,6 +460,8 @@
   </style>
 </head>
 <body>
+<div class="oss-bar" id="oss-bar">yass is open source.<a href="https://github.com/PRLabsInc/yass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>Star on GitHub &rarr;</a><button type="button" aria-label="Dismiss" onclick="this.parentNode.hidden=true;try{localStorage.setItem('yass-oss-bar','1')}catch(e){}">&times;</button></div>
+<script>try{if(localStorage.getItem('yass-oss-bar'))document.getElementById('oss-bar').hidden=true}catch(e){}</script>
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/" aria-label="yass by prlabs"><img class="logo" src="/yass-logo.svg" alt="yass" width="64" height="21"><span>by prlabs</span></a>
