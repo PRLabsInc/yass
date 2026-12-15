@@ -3,6 +3,7 @@
 > yass runs isolated Linux sandboxes for AI coding agents on a server you own or rent. One command installs it on the server, model keys stay encrypted there and never enter a sandbox, you decide which sandboxes can reach the internet, and every command an agent sends is recorded so you can step back through what it did.
 
 Install: curl -fsSL https://yass.prlabs.si/install.sh | sh
+Source: https://github.com/PRLabsInc/yass (open source, Apache-2.0)
 
 Agent Playback: https://yass.prlabs.si/#playback records every command an agent sends to a sandbox with its output and the files it changed; shows which step wrote each line; readable by another agent over MCP.
 Mac app: https://yass.prlabs.si/#mac shows every sandbox live and a Playback of what an agent did. Download: https://yass-2rn.pages.dev/mac/yass-arm64.dmg

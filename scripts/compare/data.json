@@ -29,7 +29,7 @@
     "pricing": {
       "v": "You pay your server host and model providers directly."
     },
-    "open_source": "No",
+    "open_source": "Yes, Apache-2.0",
     "persistence": "Snapshots and forks of any sandbox",
     "gpu": "No",
     "browser": "A browser and a live desktop you can watch, with --browser",

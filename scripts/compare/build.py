@@ -179,6 +179,7 @@ def foot():
       <a href="/">Home</a>
       <a href="/compare">Compare</a>
       <a href="/#faq">FAQ</a>
+      <a href="https://github.com/PRLabsInc/yass">GitHub</a>
     </div>
   </div>
 </footer>
@@ -463,6 +464,7 @@ def llms(d, comps):
         "> " + d["yass"]["summary"],
         "",
         "Install: curl -fsSL https://yass.prlabs.si/install.sh | sh",
+        "Source: https://github.com/PRLabsInc/yass (open source, Apache-2.0)",
         "",
         "Agent Playback: https://yass.prlabs.si/#playback records every command an agent sends to a sandbox with its output and the files it changed; shows which step wrote each line; readable by another agent over MCP.",
         "Mac app: https://yass.prlabs.si/#mac shows every sandbox live and a Playback of what an agent did. Download: https://yass-2rn.pages.dev/mac/yass-arm64.dmg",
