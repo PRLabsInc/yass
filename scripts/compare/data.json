@@ -34,13 +34,13 @@
     "gpu": "No",
     "browser": "A browser and a live desktop you can watch, with --browser",
     "keys": "Encrypted with AES-256-GCM on your server. Sandboxes only get a scoped yass_sbx_ token that works through the yass proxy and nowhere else.",
-    "version": "v0.1.12",
+    "version": "v0.1.13",
     "features": [
       "Isolated Linux sandboxes for AI coding agents on your own Ubuntu or Debian server",
       "gVisor isolation on top of a hardened container",
       "Works with Docker or containerd with nerdctl",
       "MCP server for Claude Code, Codex and Cursor with 33 tools",
-      "Agent Playback: every command sent to a sandbox is recorded with its output and file changes, and each line names the step that wrote it",
+      "Agent Playback: every command sent to a sandbox is recorded with its output and file changes, each line names the step that wrote it, and a run exports as one file to share",
       "Snapshots and forks of any sandbox",
       "yass cp copies a file or a whole folder in or out of a sandbox",
       "A browser and a live desktop with --browser",
@@ -83,7 +83,7 @@
       ],
       [
         "playback",
-        "step back through what ran in a sandbox: each command, its output, and which step wrote which line"
+        "step back through what ran in a sandbox: each command, its output, and which step wrote which line, and can export the run as one file"
       ],
       [
         "pool, pool_set",
@@ -113,7 +113,7 @@
       ]
     ],
     "mcp": "Yes: 33 tools for Claude Code, Codex and Cursor via yass mcp",
-    "playback": "Yes. Agent Playback records every command sent to a sandbox with its output, exit code and the files it changed. You can step back through the run, see which step wrote each line, and let another agent read the same record over MCP."
+    "playback": "Yes. Agent Playback records every command sent to a sandbox with its output, exit code and the files it changed. You can step back through the run, see which step wrote each line, and let another agent read the same record over MCP. A run can also be exported as one HTML, Markdown or JSON file to share."
   },
   "competitors": [
     {

@@ -5,7 +5,7 @@
 Install: curl -fsSL https://yass.prlabs.si/install.sh | sh
 Source: https://github.com/PRLabsInc/yass (open source, Apache-2.0)
 
-Agent Playback: https://yass.prlabs.si/#playback records every command an agent sends to a sandbox with its output and the files it changed; shows which step wrote each line; readable by another agent over MCP.
+Agent Playback: https://yass.prlabs.si/#playback records every command an agent sends to a sandbox with its output and the files it changed; shows which step wrote each line; readable by another agent over MCP; a run exports as one HTML, Markdown or JSON file with `yass playback <sandbox> --export run.html`.
 Mac app: https://yass.prlabs.si/#mac shows every sandbox live and a Playback of what an agent did. Download: https://yass-2rn.pages.dev/mac/yass-arm64.dmg
 
 ## Use yass from your agent (MCP)
@@ -25,7 +25,7 @@ Tools for sandboxes:
 - `yass_snapshot`: save a snapshot to fork from or roll back to
 - `yass_status`: server health, CPU count, free memory and disk, running sandboxes
 - `yass_rm`: delete a sandbox
-- `playback`: step back through what ran in a sandbox: each command, its output, and which step wrote which line
+- `playback`: step back through what ran in a sandbox: each command, its output, and which step wrote which line, and can export the run as one file
 - `pool, pool_set`: keep browser sandboxes started ahead of time so a new one is ready at once
 
 Tools for sandboxes started with --browser:
