@@ -101,6 +101,19 @@ export interface PlaybackBlame {
   truncated: boolean;
 }
 
+export interface PlaybackExport {
+  format: "yass-playback";
+  version: number;
+  yass_version: string;
+  exported_at: string;
+  notice: string;
+  playback: Playback;
+  diffs: PlaybackDiff[];
+  blames: PlaybackBlame[];
+  left_out: string[];
+  redacted: number;
+}
+
 export class YassClient {
   private readonly baseUrl: string;
   private readonly token: string;
@@ -252,6 +265,11 @@ export class YassClient {
     const query = new URLSearchParams({ path });
     if (checkpoint) query.set("checkpoint", checkpoint);
     return this.request<PlaybackBlame>("GET", `/v1/sandboxes/${encodeURIComponent(sandbox)}/playback/blame?${query}`);
+  }
+
+  playbackExport(sandbox: string, opts: { content?: boolean } = {}) {
+    const suffix = opts.content === false ? "?content=false" : "";
+    return this.request<PlaybackExport>("GET", `/v1/sandboxes/${encodeURIComponent(sandbox)}/playback/export${suffix}`);
   }
 
   delete(sandbox: string) {

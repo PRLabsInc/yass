@@ -54,3 +54,15 @@ func (c *Client) PlaybackBlame(ctx context.Context, idOrName, path, checkpoint s
 	}
 	return &out, nil
 }
+
+func (c *Client) PlaybackExport(ctx context.Context, idOrName string, content bool) (*protocol.PlaybackExport, error) {
+	path := "/v1/sandboxes/" + url.PathEscape(idOrName) + "/playback/export"
+	if !content {
+		path += "?content=false"
+	}
+	var out protocol.PlaybackExport
+	if err := c.doJSON(ctx, http.MethodGet, path, nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}

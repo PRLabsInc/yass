@@ -255,6 +255,29 @@ func (s *Store) GetDecryptedSecretByPlaceholder(ctx context.Context, masterKey [
 	return &sec, nil
 }
 
+func (s *Store) ListDecryptedSecrets(ctx context.Context, masterKey []byte) ([]DecryptedSecret, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id, name, placeholder, value_enc FROM secrets ORDER BY name`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []DecryptedSecret
+	for rows.Next() {
+		var sec DecryptedSecret
+		var enc []byte
+		if err := rows.Scan(&sec.ID, &sec.Name, &sec.Placeholder, &enc); err != nil {
+			return nil, err
+		}
+		val, err := decryptSecret(masterKey, enc)
+		if err != nil {
+			return nil, fmt.Errorf("decrypt secret %s: %w", sec.Name, err)
+		}
+		sec.Value = val
+		out = append(out, sec)
+	}
+	return out, rows.Err()
+}
+
 func (s *Store) DeleteSecret(ctx context.Context, idOrName string) (string, error) {
 	var id string
 	err := s.db.QueryRowContext(ctx, `SELECT id FROM secrets WHERE id = ? OR name = ?`, idOrName, idOrName).Scan(&id)

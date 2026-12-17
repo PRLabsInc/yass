@@ -3,6 +3,7 @@ module github.com/PRLabsInc/yass
 go 1.27.4
 
 require (
+	github.com/acarl005/stripansi v0.0.0-20180116102854-5a71ef0e047d
 	github.com/alecthomas/chroma/v2 v2.27.0
 	github.com/google/uuid v1.6.0
 	golang.org/x/crypto v0.60.0

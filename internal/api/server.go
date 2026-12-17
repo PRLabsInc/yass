@@ -105,6 +105,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/sandboxes/{id}/playback", s.handlePlayback)
 	mux.HandleFunc("GET /v1/sandboxes/{id}/playback/diff", s.handlePlaybackDiff)
 	mux.HandleFunc("GET /v1/sandboxes/{id}/playback/blame", s.handlePlaybackBlame)
+	mux.HandleFunc("GET /v1/sandboxes/{id}/playback/export", s.handlePlaybackExport)
 	mux.HandleFunc("POST /v1/sandboxes/{id}/stop", s.handleStop)
 	mux.HandleFunc("POST /v1/sandboxes/{id}/pause", s.handlePause)
 	mux.HandleFunc("POST /v1/sandboxes/{id}/resume", s.handleResume)

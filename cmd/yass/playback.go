@@ -10,10 +10,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/PRLabsInc/yass/internal/playbackexport"
 	"github.com/PRLabsInc/yass/internal/protocol"
 )
 
-const playbackUsage = "usage: yass playback <id|name> [--json] [--step N] [--diff <checkpoint>] [--blame <path>] [--checkpoint <id>]"
+const playbackUsage = "usage: yass playback <id|name> [--json] [--step N] [--diff <checkpoint>] [--blame <path>] [--checkpoint <id>] [--export <file.html|.md|.json>] [--no-output]"
 
 func cmdPlayback(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("playback", flag.ExitOnError)
@@ -22,19 +23,39 @@ func cmdPlayback(ctx context.Context, args []string) error {
 	diff := fs.String("diff", "", "show the diff of one file state (checkpoint id)")
 	blame := fs.String("blame", "", "show which step wrote each line of a file")
 	checkpoint := fs.String("checkpoint", "", "with --blame: read the file as of this checkpoint (default latest)")
-	if err := fs.Parse(reorderFlags(args, map[string]bool{"json": true})); err != nil {
+	export := fs.String("export", "", "write the whole run to one file to share: .html, .md or .json")
+	noOutput := fs.Bool("no-output", false, "with --export: leave out command output, diffs and file contents")
+	if err := fs.Parse(reorderFlags(args, map[string]bool{"json": true, "no-output": true})); err != nil {
 		return err
 	}
 	if fs.NArg() != 1 {
 		return fmt.Errorf("%s", playbackUsage)
 	}
 	name := fs.Arg(0)
+	if *export != "" {
+		if _, err := playbackexport.FormatForPath(*export); err != nil {
+			return err
+		}
+	}
 
 	tc, _, err := connectActive()
 	if err != nil {
 		return err
 	}
 	defer tc.Close()
+
+	if *export != "" {
+		bundle, err := tc.PlaybackExport(ctx, name, !*noOutput)
+		if err != nil {
+			return err
+		}
+		size, err := playbackexport.WriteFile(*export, bundle)
+		if err != nil {
+			return err
+		}
+		fmt.Print("✓ " + playbackexport.Receipt(*export, size, bundle))
+		return nil
+	}
 
 	var result any
 	var render func(io.Writer)

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="generator" content="yass {{.Bundle.YassVersion}}">
+<title>{{.Title}}</title>
+<style>
+:root { --bg: #ffffff; --soft: #faf9f7; --text: #1b1a17; --text-2: #55524b; --text-3: #8a867d; --line: #e7e5e0; --line-strong: #cfcdc7; --accent: #c2561b; --ok: #2f7d4f; --bad: #b3261e; --add: #e9f5ec; --del: #fbeceb; --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+a { color: inherit; }
+.wrap { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem; }
+header { border-bottom: 1px solid var(--line); padding: 2.25rem 0 1.5rem; }
+h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.9rem, 4vw, 2.9rem); line-height: 1.05; letter-spacing: -0.01em; margin: 0; overflow-wrap: anywhere; }
+h1 em { color: var(--accent); }
+.sum { margin: 0.8rem 0 0; color: var(--text-2); }
+.sum b { color: var(--text); font-weight: 600; }
+.sum .bad { color: var(--bad); }
+.meta { margin: 0.35rem 0 0; color: var(--text-3); font-size: 0.87rem; }
+.notes { margin: 1rem 0 0; padding: 0; list-style: none; color: var(--text-2); font-size: 0.87rem; }
+.notes li { padding-left: 0.9rem; border-left: 2px solid var(--line-strong); margin-top: 0.35rem; }
+.jump { display: inline-block; margin-top: 1.1rem; padding: 0.5rem 1rem; border-radius: 999px; background: var(--text); color: #fff; text-decoration: none; font-weight: 600; font-size: 0.87rem; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 2.5rem; }
+nav { padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+nav h2, .files > h2 { font-family: var(--sans); font-size: 0.8rem; font-weight: 600; color: var(--text-3); margin: 0 0 0.5rem; }
+nav ol { list-style: none; margin: 0; padding: 0; max-height: 15rem; overflow-y: auto; }
+nav a { display: grid; grid-template-columns: 2.1rem 1.2rem minmax(0, 1fr); gap: 0.25rem; align-items: baseline; padding: 0.28rem 0.5rem; border-radius: 6px; text-decoration: none; font-family: var(--mono); font-size: 0.8rem; color: var(--text-2); }
+nav a:hover { background: var(--soft); color: var(--text); }
+nav a span:first-child { color: var(--text-3); text-align: right; }
+nav a span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nav .fail { color: var(--bad); }
+nav .ok span:nth-child(2) { color: var(--ok); }
+@media (min-width: 900px) {
+  .grid { grid-template-columns: 17rem minmax(0, 1fr); }
+  nav { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; border-bottom: 0; }
+  nav ol { max-height: none; }
+}
+main { min-width: 0; padding-bottom: 4rem; }
+.step { border-bottom: 1px solid var(--line); padding: 1.6rem 0; }
+.step:target, .file:target { background: linear-gradient(90deg, var(--soft), transparent); box-shadow: -1.25rem 0 0 var(--soft), inset 3px 0 0 var(--accent); padding-left: 0.9rem; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.9rem; }
+.head h2 { font-family: var(--serif); font-weight: 400; font-size: 1.45rem; margin: 0; }
+.head h2 a { text-decoration: none; }
+.mark { font-family: var(--mono); font-size: 0.82rem; font-weight: 600; padding: 0.12rem 0.55rem; border-radius: 999px; border: 1px solid var(--line-strong); }
+.mark.ok { color: var(--ok); }
+.mark.fail { color: #fff; background: var(--bad); border-color: var(--bad); }
+.head small { color: var(--text-3); font-size: 0.82rem; }
+pre { margin: 0.7rem 0 0; padding: 0.8rem 0.95rem; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.5; overflow-x: auto; white-space: pre; tab-size: 4; }
+pre.cmd { background: var(--bg); border-color: var(--line-strong); white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.cmd::before { content: "$ "; color: var(--text-3); }
+.err { margin: 0.7rem 0 0; color: var(--bad); font-size: 0.9rem; }
+details { margin-top: 0.7rem; }
+summary { cursor: pointer; color: var(--text-2); font-size: 0.87rem; }
+summary:hover { color: var(--text); }
+details > pre { margin-top: 0.45rem; }
+.note { color: var(--text-3); font-size: 0.82rem; margin: 0.45rem 0 0; }
+.state { margin-top: 1rem; }
+.state > p { margin: 0; font-size: 0.87rem; color: var(--text-2); }
+.state code, .files code { font-family: var(--mono); font-size: 0.8rem; }
+.state ul { list-style: none; margin: 0.35rem 0 0; padding: 0; font-family: var(--mono); font-size: 0.8rem; }
+.state li { overflow-wrap: anywhere; }
+.add { color: var(--ok); }
+.del { color: var(--bad); }
+pre.diff, pre.blame { padding: 0.55rem 0; }
+pre.diff span, pre.blame span { display: block; padding: 0 0.95rem; min-width: max-content; }
+pre.diff .a { background: var(--add); }
+pre.diff .d { background: var(--del); }
+pre.diff .h { color: var(--text-3); }
+pre.diff .k { color: var(--accent); }
+.files { padding-top: 2rem; }
+.files > h2 { font-size: 0.8rem; }
+.file { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.file h3 { margin: 0; font-family: var(--mono); font-size: 0.9rem; font-weight: 600; overflow-wrap: anywhere; }
+pre.blame a { display: inline-block; width: 6.2rem; color: var(--text-3); text-decoration: none; }
+pre.blame a:hover { color: var(--accent); text-decoration: underline; }
+pre.blame i { display: inline-block; width: 3rem; margin-right: 0.9rem; text-align: right; color: var(--text-3); font-style: normal; }
+footer { border-top: 1px solid var(--line); padding: 1.5rem 0 3rem; color: var(--text-3); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Playback of <em>{{.Name}}</em></h1>
+<p class="sum"><b>{{.StepsText}}</b>{{if .Failed}}, <b class="bad">{{.Failed}} failed</b>{{end}}, {{.StatesText}}, {{.FilesText}}</p>
+<p class="meta">{{if .When}}{{.When}} · {{end}}exported {{.Exported}} · recorded with <a href="https://yass.prlabs.si/#playback" rel="noopener">yass</a> {{.Bundle.YassVersion}}</p>
+<ul class="notes">
+<li>Not recorded: {{.NotRecorded}}.</li>
+{{range .Bundle.LeftOut}}<li>{{.}}.</li>
+{{end}}{{if .Bundle.Redacted}}<li>{{.Bundle.Redacted}} secret values the server knew were replaced with a redaction mark.</li>
+{{end}}</ul>
+{{if .FirstFailed}}<a class="jump" href="#step-{{.FirstFailed}}">Jump to the first failure: step {{.FirstFailed}}</a>{{end}}
+</div></header>
+<div class="wrap grid">
+<nav aria-label="Steps"><h2>Steps</h2>
+{{if .Steps}}<ol>
+{{range .Steps}}<li><a class="{{.Class}}" href="#step-{{.Seq}}"><span>{{.Seq}}</span><span>{{.Glyph}}</span><span>{{.OneLine}}</span></a></li>
+{{end}}</ol>{{else}}<p class="note">No steps recorded.</p>{{end}}
+</nav>
+<main>
+{{range .Steps}}<section class="step" id="step-{{.Seq}}">
+<div class="head"><h2><a href="#step-{{.Seq}}">Step {{.Seq}}</a></h2><span class="mark {{.Class}}">{{.Mark}}</span><small>{{.Duration}} · {{.Started}}</small></div>
+<pre class="cmd">{{.Command}}</pre>
+{{if .Error}}<p class="err">{{.Error}}</p>
+{{end}}{{if .Stdout}}<details{{if .Open}} open{{end}}><summary>stdout, {{.StdoutLines}}</summary><pre>{{.Stdout}}</pre></details>
+{{end}}{{if .Stderr}}<details{{if .Open}} open{{end}}><summary>stderr, {{.StderrLines}}</summary><pre>{{.Stderr}}</pre></details>
+{{end}}{{if .Truncated}}<p class="note">Output was cut or left out.</p>
+{{end}}{{range .States}}<div class="state">
+<p><code>{{.Short}}</code> {{.Label}}</p>
+<ul>{{range .Files}}<li>{{.Mark}} {{.Path}} <span class="add">+{{.Added}}</span> <span class="del">-{{.Removed}}</span></li>{{end}}{{if .More}}<li>… {{.More}} more files</li>{{end}}</ul>
+{{if .Diff}}<details{{if .Open}} open{{end}}><summary>diff, {{.DiffLines}}</summary><pre class="diff">{{range .Diff}}<span class="{{.Class}}">{{.Text}}
+</span>{{end}}</pre></details>{{if .Truncated}}<p class="note">This diff was cut.</p>{{end}}
+{{end}}</div>
+{{end}}</section>
+{{end}}{{if .Files}}<section class="files"><h2>Files at the end of the run, with the step that wrote each line</h2>
+{{range .Files}}<div class="file" id="{{.Anchor}}"><h3>{{.Path}}</h3>
+<pre class="blame">{{range .Lines}}<span>{{if .Step}}<a href="#step-{{.Step}}">{{.Origin}}</a>{{else}}<a>{{.Origin}}</a>{{end}}<i>{{.N}}</i>{{.Text}}
+</span>{{end}}</pre>{{if .Truncated}}<p class="note">This file was cut.</p>{{end}}</div>
+{{end}}</section>
+{{end}}</main>
+</div>
+<footer><div class="wrap">{{.Bundle.Notice}} The full record is embedded in this page as JSON ({{.Bundle.Format}} version {{.Bundle.Version}}), in the element with id yass-playback.</div></footer>
+<script type="application/json" id="yass-playback">{{.Bundle}}</script>
+</body>
+</html>
