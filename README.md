@@ -33,7 +33,7 @@ There is no yass cloud and no account. You pay your server host and your model p
 | **Snapshot once, fork many** | Install your tools once, save a snapshot, and start any number of copies from it |
 | **A browser the agent can drive** | `--browser` adds Chromium, element-level browser tools and a desktop you can watch live |
 | **Files in and out** | `yass cp` copies a file or a whole project into a sandbox and brings results back |
-| **Agent Playback** | Every command sent to a sandbox is recorded with its output and the files it changed. Step back through a run and see which step wrote each line |
+| **Agent Playback** | Every command sent to a sandbox is recorded with its output and the files it changed. Step back through a run, see which step wrote each line, and export the run as one file to share |
 | **Your hardware** | Any Ubuntu or Debian server, an AWS instance yass starts and stops for you, a Lima VM on a Mac, or WSL2 |
 
 ## Quickstart
