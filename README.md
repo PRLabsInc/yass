@@ -162,6 +162,19 @@ More: yass playback shop --step N | --diff <checkpoint> | --blame <path>
 | `yass playback <box> --step N` | One step: the command, its output and its file changes |
 | `yass playback <box> --diff <checkpoint>` | The exact lines a step changed |
 | `yass playback <box> --blame <path>` | A file with the step that wrote each line |
+| `yass playback <box> --export run.html` | The whole run in one file you can send to someone |
+
+### Share a run
+
+```bash
+yass playback shop --export run.html      # one page: every step, its output, each diff, who wrote each line
+yass playback shop --export run.md        # the same run as Markdown, to paste into an issue
+yass playback shop --export run.json      # the record itself
+```
+
+The page is a single file with no scripts and no network requests, and it opens on any machine without yass. It leads with the first step that failed. The record inside it is an open format, `yass-playback` version 1, described in [docs/playback-format.md](docs/playback-format.md); the samples next to the tests ([page](internal/playbackexport/testdata/checkout.html), [Markdown](internal/playbackexport/testdata/checkout.md), [JSON](internal/playbackexport/testdata/checkout.json)) show a run of four steps.
+
+An export holds what the agent ran and what it printed. yass replaces the values of secrets it stores (`yass secrets`) and sandbox tokens with a mark, and nothing else, so read a file before you send it. Add `--no-output` to keep only the commands and the list of changed files.
 
 Another agent can read the same record through the `playback` MCP tool, so the one fixing a problem can see what the first one did. File history needs git in the sandbox, which `yass setup` installs.
 

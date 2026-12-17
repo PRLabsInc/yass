@@ -68,7 +68,7 @@ func Markdown(w io.Writer, bundle *protocol.PlaybackExport) error {
 	if view.Failed > 0 {
 		fmt.Fprintf(&b, ", **%d failed**", view.Failed)
 	}
-	fmt.Fprintf(&b, ", %s, %s. Recorded with [yass](https://yass.prlabs.si/#playback) %s.\n\n", view.StatesText, view.FilesText, plainText(bundle.YassVersion))
+	fmt.Fprintf(&b, ", %s, %s. Recorded with [yass](https://yass.prlabs.si/#playback) %s.\n\n", view.StatesText, view.FilesText, plainText(view.Version))
 	if len(view.Steps) == 0 {
 		b.WriteString("No steps recorded.\n\n")
 	} else {
@@ -119,7 +119,10 @@ func Markdown(w io.Writer, bundle *protocol.PlaybackExport) error {
 		}
 	}
 	fmt.Fprintf(&b, "Not recorded: %s.", plainText(view.NotRecorded))
-	for _, note := range bundle.LeftOut {
+	for _, note := range view.LeftOut {
+		if note == "" {
+			continue
+		}
 		fmt.Fprintf(&b, " %s.", plainText(strings.ToUpper(note[:1])+note[1:]))
 	}
 	if bundle.Redacted > 0 {

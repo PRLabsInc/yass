@@ -109,6 +109,7 @@ func TestClientEscapesPathSegments(t *testing.T) {
 		{"Playback", func() error { _, err := c.Playback(ctx, id, protocol.PlaybackOptions{}); return err }, "/v1/sandboxes/" + esc + "/playback"},
 		{"PlaybackDiff", func() error { _, err := c.PlaybackDiff(ctx, id, "cp"); return err }, "/v1/sandboxes/" + esc + "/playback/diff"},
 		{"PlaybackBlame", func() error { _, err := c.PlaybackBlame(ctx, id, "p", ""); return err }, "/v1/sandboxes/" + esc + "/playback/blame"},
+		{"PlaybackExport", func() error { _, err := c.PlaybackExport(ctx, id, true); return err }, "/v1/sandboxes/" + esc + "/playback/export"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

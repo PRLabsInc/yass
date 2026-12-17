@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -253,5 +255,73 @@ func TestPlaybackToolOutputIsCappedAt100KB(t *testing.T) {
 	small := &playbackFake{steps: playbackSteps(3, "ls"), pageSize: 500}
 	if text, _ = callPlayback(t, small, map[string]any{"sandbox": "alpha"}); strings.Contains(text, "output cut") {
 		t.Fatalf("a short summary must not be cut")
+	}
+}
+
+type playbackExportFake struct {
+	playbackFake
+	content []bool
+}
+
+func (f *playbackExportFake) PlaybackExport(ctx context.Context, idOrName string, content bool) (*protocol.PlaybackExport, error) {
+	if idOrName == "missing" {
+		return nil, errors.New("yassd (404): sandbox not found")
+	}
+	f.content = append(f.content, content)
+	res, _ := f.Playback(ctx, idOrName, protocol.PlaybackOptions{})
+	return &protocol.PlaybackExport{
+		Format: protocol.PlaybackExportFormat, Version: protocol.PlaybackExportVersion, YassVersion: "0.1.13",
+		ExportedAt: time.Date(2026, 1, 2, 3, 5, 0, 0, time.UTC), Notice: protocol.PlaybackExportNotice,
+		Playback: *res, Diffs: []protocol.PlaybackDiffResponse{{Checkpoint: strings.Repeat("ab", 20), Step: 2, Kind: "step", Diff: "+print('hi')\n"}},
+		Blames: []protocol.PlaybackBlameResponse{}, LeftOut: []string{}, Redacted: 2,
+	}, nil
+}
+
+func TestPlaybackToolExportWritesOneFileAndReturnsAReceipt(t *testing.T) {
+	fake := &playbackExportFake{playbackFake: playbackFake{steps: playbackSteps(3, "python app.py"), pageSize: 10}}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "run.html")
+
+	text, isErr := callPlayback(t, fake, map[string]any{"sandbox": "alpha", "export": path})
+	if isErr {
+		t.Fatalf("export failed: %s", text)
+	}
+	for _, want := range []string{"Wrote " + path + " (", "): 3 steps, 1 failed, 1 diff.\n", "Redacted 2 values the server knew", "Read it before you share it"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("receipt misses %q:\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, "Traceback") || strings.Contains(text, "python app.py 2") {
+		t.Fatalf("the receipt must not carry the record itself:\n%s", text)
+	}
+	page, err := os.ReadFile(path)
+	if err != nil || !strings.HasPrefix(string(page), "<!doctype html>") || !strings.Contains(string(page), "Traceback") || !strings.Contains(string(page), `id="step-2"`) {
+		t.Fatalf("exported page: err %v, %d bytes", err, len(page))
+	}
+
+	md := filepath.Join(dir, "run.md")
+	if text, isErr = callPlayback(t, fake, map[string]any{"sandbox": "alpha", "export": md, "no_output": true}); isErr {
+		t.Fatalf("markdown export failed: %s", text)
+	}
+	if got, err := os.ReadFile(md); err != nil || !strings.HasPrefix(string(got), "# Playback of alpha\n") {
+		t.Fatalf("markdown export: err %v", err)
+	}
+	if len(fake.content) != 2 || !fake.content[0] || fake.content[1] {
+		t.Fatalf("no_output must reach the server as content=false: %v", fake.content)
+	}
+
+	for args, want := range map[string]string{
+		filepath.Join(dir, "run.txt"):          ".html, .md or .json",
+		filepath.Join(dir, "nope", "run.html"): "no such file or directory",
+	} {
+		if text, isErr = callPlayback(t, fake, map[string]any{"sandbox": "alpha", "export": args}); !isErr || !strings.Contains(text, want) {
+			t.Fatalf("export to %s: isErr %v, %s", args, isErr, text)
+		}
+	}
+	if text, isErr = callPlayback(t, fake, map[string]any{"sandbox": "missing", "export": path}); !isErr || !strings.Contains(text, "sandbox not found") {
+		t.Fatalf("missing sandbox: isErr %v, %s", isErr, text)
+	}
+	if text, isErr = callPlayback(t, &playbackFake{}, map[string]any{"sandbox": "alpha", "export": path}); !isErr || text != "playback export is not available on this connection" {
+		t.Fatalf("client without export: isErr %v, %s", isErr, text)
 	}
 }

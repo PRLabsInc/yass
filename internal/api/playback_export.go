@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -157,14 +158,16 @@ func (s *Server) handlePlaybackExport(w http.ResponseWriter, r *http.Request) {
 	}
 
 	red := &playbackRedactor{}
-	if secrets, err := s.store.ListDecryptedSecrets(r.Context(), s.masterKey); err == nil {
-		for _, sec := range secrets {
-			if len(sec.Value) >= playbackMinSecretBytes {
-				red.pairs = append(red.pairs, sec.Value, "[redacted: "+sec.Name+"]")
-			}
+	secrets, err := s.store.ListDecryptedSecrets(r.Context(), s.masterKey)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, protocol.ErrorResponse{Error: "could not read stored secrets to redact them, so nothing was exported: " + err.Error()})
+		return
+	}
+	sort.SliceStable(secrets, func(i, j int) bool { return len(secrets[i].Value) > len(secrets[j].Value) })
+	for _, sec := range secrets {
+		if len(sec.Value) >= playbackMinSecretBytes {
+			red.pairs = append(red.pairs, sec.Value, "[redacted: "+sec.Name+"]")
 		}
-	} else {
-		s.logger.Warn("playback export: could not read secrets to redact", "err", err)
 	}
 	for i := range out.Playback.Steps {
 		step := &out.Playback.Steps[i]

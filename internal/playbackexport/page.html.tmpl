@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta name="generator" content="yass {{.Bundle.YassVersion}}">
+<meta name="generator" content="yass {{.Version}}">
 <title>{{.Title}}</title>
 <style>
 :root { --bg: #ffffff; --soft: #faf9f7; --text: #1b1a17; --text-2: #55524b; --text-3: #8a867d; --line: #e7e5e0; --line-strong: #cfcdc7; --accent: #c2561b; --ok: #2f7d4f; --bad: #b3261e; --add: #e9f5ec; --del: #fbeceb; --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
@@ -86,10 +86,10 @@ footer { border-top: 1px solid var(--line); padding: 1.5rem 0 3rem; color: var(-
 <header><div class="wrap">
 <h1>Playback of <em>{{.Name}}</em></h1>
 <p class="sum"><b>{{.StepsText}}</b>{{if .Failed}}, <b class="bad">{{.Failed}} failed</b>{{end}}, {{.StatesText}}, {{.FilesText}}</p>
-<p class="meta">{{if .When}}{{.When}} · {{end}}exported {{.Exported}} · recorded with <a href="https://yass.prlabs.si/#playback" rel="noopener">yass</a> {{.Bundle.YassVersion}}</p>
+<p class="meta">{{if .When}}{{.When}} · {{end}}exported {{.Exported}} · recorded with <a href="https://yass.prlabs.si/#playback" rel="noopener">yass</a> {{.Version}}</p>
 <ul class="notes">
 <li>Not recorded: {{.NotRecorded}}.</li>
-{{range .Bundle.LeftOut}}<li>{{.}}.</li>
+{{range .LeftOut}}<li>{{.}}.</li>
 {{end}}{{if .Bundle.Redacted}}<li>{{.Bundle.Redacted}} secret values the server knew were replaced with a redaction mark.</li>
 {{end}}</ul>
 {{if .FirstFailed}}<a class="jump" href="#step-{{.FirstFailed}}">Jump to the first failure: step {{.FirstFailed}}</a>{{end}}
@@ -122,7 +122,7 @@ footer { border-top: 1px solid var(--line); padding: 1.5rem 0 3rem; color: var(-
 {{end}}</section>
 {{end}}</main>
 </div>
-<footer><div class="wrap">{{.Bundle.Notice}} The full record is embedded in this page as JSON ({{.Bundle.Format}} version {{.Bundle.Version}}), in the element with id yass-playback.</div></footer>
+<footer><div class="wrap">{{.Notice}} The full record is embedded in this page as JSON ({{.Bundle.Format}} version {{.Bundle.Version}}), in the element with id yass-playback.</div></footer>
 <script type="application/json" id="yass-playback">{{.Bundle}}</script>
 </body>
 </html>

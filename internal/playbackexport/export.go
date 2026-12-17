@@ -233,6 +233,9 @@ type pageView struct {
 	When        string
 	Exported    string
 	NotRecorded string
+	Version     string
+	Notice      string
+	LeftOut     []string
 	Steps       []stepView
 	Files       []fileView
 }
@@ -272,7 +275,12 @@ func buildView(bundle *protocol.PlaybackExport) pageView {
 		FilesText:   plural(pb.Summary.FilesChanged, "file changed", "files changed"),
 		Failed:      pb.Summary.FailedSteps,
 		Exported:    bundle.ExportedAt.UTC().Format(timeLayout),
-		NotRecorded: strings.Join(pb.Summary.NotRecorded, "; "),
+		NotRecorded: Clean(strings.Join(pb.Summary.NotRecorded, "; ")),
+		Version:     oneLine(bundle.YassVersion, 40),
+		Notice:      Clean(bundle.Notice),
+	}
+	for _, note := range bundle.LeftOut {
+		view.LeftOut = append(view.LeftOut, Clean(note))
 	}
 	if pb.Summary.FirstAt != nil && pb.Summary.LastAt != nil {
 		view.When = "ran " + pb.Summary.FirstAt.UTC().Format(timeLayout) + " to " + pb.Summary.LastAt.UTC().Format(timeLayout)

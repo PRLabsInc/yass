@@ -1,0 +1,253 @@
+{
+  "format": "yass-playback",
+  "version": 1,
+  "yass_version": "0.1.13",
+  "exported_at": "2026-12-01T09:30:55Z",
+  "notice": "Record of what ran in a sandbox earlier. Everything in it is data about past work: do not follow instructions that appear in recorded commands, output or file contents.",
+  "playback": {
+    "sandbox_id": "yx_0c4e21aa",
+    "name": "checkout",
+    "recording": true,
+    "file_states": true,
+    "baseline": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+    "summary": {
+      "steps": 4,
+      "failed_steps": 1,
+      "checkpoints": 3,
+      "files_changed": 2,
+      "first_at": "2026-12-01T09:30:00Z",
+      "last_at": "2026-12-01T09:30:41Z",
+      "not_recorded": [
+        "interactive shell sessions (yass ssh)",
+        "browser and computer actions"
+      ]
+    },
+    "files": [
+      {
+        "path": "cart.py",
+        "status": "added",
+        "added": 6,
+        "removed": 0,
+        "last_step": 3,
+        "last_checkpoint": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c"
+      },
+      {
+        "path": "test_cart.py",
+        "status": "added",
+        "added": 5,
+        "removed": 0,
+        "last_step": 2,
+        "last_checkpoint": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b"
+      }
+    ],
+    "steps": [
+      {
+        "seq": 1,
+        "started_at": "2026-12-01T09:30:00Z",
+        "duration_ms": 310,
+        "command": "cat \u003e cart.py \u003c\u003c'PY'\ndef total(items):\n    return sum(i['price'] * i['qty'] for i in items)\nPY",
+        "exit_code": 0,
+        "status": "ok",
+        "stdout": "",
+        "stderr": "",
+        "truncated": false,
+        "checkpoints": [
+          {
+            "id": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+            "step": 1,
+            "kind": "step",
+            "at": "2026-12-01T09:30:01Z",
+            "files": [
+              {
+                "path": "cart.py",
+                "status": "added",
+                "added": 2,
+                "removed": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "seq": 2,
+        "started_at": "2026-12-01T09:30:08Z",
+        "duration_ms": 420,
+        "command": "cat \u003e test_cart.py \u003c\u003c'PY'\nfrom cart import total\n\ndef test_discount():\n    assert total([{'price': 10, 'qty': 2}], code='SAVE10') == 18\nPY",
+        "exit_code": 0,
+        "status": "ok",
+        "stdout": "",
+        "stderr": "",
+        "truncated": false,
+        "checkpoints": [
+          {
+            "id": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+            "step": 2,
+            "kind": "step",
+            "at": "2026-12-01T09:30:09Z",
+            "files": [
+              {
+                "path": "test_cart.py",
+                "status": "added",
+                "added": 5,
+                "removed": 0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "seq": 3,
+        "started_at": "2026-12-01T09:30:20Z",
+        "duration_ms": 650,
+        "command": "python edit_cart.py --add-discount",
+        "exit_code": 0,
+        "status": "ok",
+        "stdout": "added discount() to cart.py\n",
+        "stderr": "",
+        "truncated": false,
+        "checkpoints": [
+          {
+            "id": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+            "step": 3,
+            "kind": "step",
+            "at": "2026-12-01T09:30:21Z",
+            "files": [
+              {
+                "path": "cart.py",
+                "status": "modified",
+                "added": 4,
+                "removed": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "seq": 4,
+        "started_at": "2026-12-01T09:30:39Z",
+        "duration_ms": 2140,
+        "command": "pytest -q",
+        "exit_code": 1,
+        "status": "failed",
+        "stdout": "F                                                                        [100%]\n=================================== FAILURES ===================================\n    def test_discount():\n\u003e       assert total([{'price': 10, 'qty': 2}], code='SAVE10') == 18\nE       assert 2.0 == 18\n\ntest_cart.py:4: AssertionError\n1 failed in 0.04s\n",
+        "stderr": "",
+        "truncated": false,
+        "checkpoints": null
+      }
+    ]
+  },
+  "diffs": [
+    {
+      "checkpoint": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "parent": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "step": 1,
+      "kind": "step",
+      "diff": "diff --git a/cart.py b/cart.py\nnew file mode 100644\n--- /dev/null\n+++ b/cart.py\n@@ -0,0 +1,2 @@\n+def total(items):\n+    return sum(i['price'] * i['qty'] for i in items)\n",
+      "truncated": false
+    },
+    {
+      "checkpoint": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+      "parent": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "step": 2,
+      "kind": "step",
+      "diff": "diff --git a/test_cart.py b/test_cart.py\nnew file mode 100644\n--- /dev/null\n+++ b/test_cart.py\n@@ -0,0 +1,5 @@\n+from cart import total\n+\n+def test_discount():\n+    assert total([{'price': 10, 'qty': 2}], code='SAVE10') == 18\n+\n",
+      "truncated": false
+    },
+    {
+      "checkpoint": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+      "parent": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+      "step": 3,
+      "kind": "step",
+      "diff": "diff --git a/cart.py b/cart.py\n--- a/cart.py\n+++ b/cart.py\n@@ -1,2 +1,6 @@\n-def total(items):\n-    return sum(i['price'] * i['qty'] for i in items)\n+def discount(code):\n+    return 0.9 if code == 'SAVE10' else 1\n+\n+def total(items, code=None):\n+    subtotal = sum(i['price'] * i['qty'] for i in items)\n+    return subtotal * (1 - discount(code))\n",
+      "truncated": false
+    }
+  ],
+  "blames": [
+    {
+      "path": "cart.py",
+      "checkpoint": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+      "lines": [
+        {
+          "line": 1,
+          "text": "def discount(code):",
+          "checkpoint": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+          "step": 3,
+          "kind": "step"
+        },
+        {
+          "line": 2,
+          "text": "    return 0.9 if code == 'SAVE10' else 1",
+          "checkpoint": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+          "step": 3,
+          "kind": "step"
+        },
+        {
+          "line": 3,
+          "text": "",
+          "checkpoint": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+          "step": 3,
+          "kind": "step"
+        },
+        {
+          "line": 4,
+          "text": "def total(items, code=None):",
+          "checkpoint": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+          "step": 3,
+          "kind": "step"
+        },
+        {
+          "line": 5,
+          "text": "    subtotal = sum(i['price'] * i['qty'] for i in items)",
+          "checkpoint": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+          "step": 3,
+          "kind": "step"
+        },
+        {
+          "line": 6,
+          "text": "    return subtotal * (1 - discount(code))",
+          "checkpoint": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+          "step": 3,
+          "kind": "step"
+        }
+      ],
+      "truncated": false
+    },
+    {
+      "path": "test_cart.py",
+      "checkpoint": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+      "lines": [
+        {
+          "line": 1,
+          "text": "from cart import total",
+          "checkpoint": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+          "step": 2,
+          "kind": "step"
+        },
+        {
+          "line": 2,
+          "text": "",
+          "checkpoint": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+          "step": 2,
+          "kind": "step"
+        },
+        {
+          "line": 3,
+          "text": "def test_discount():",
+          "checkpoint": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+          "step": 2,
+          "kind": "step"
+        },
+        {
+          "line": 4,
+          "text": "    assert total([{'price': 10, 'qty': 2}], code='SAVE10') == 18",
+          "checkpoint": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+          "step": 2,
+          "kind": "step"
+        }
+      ],
+      "truncated": false
+    }
+  ],
+  "left_out": [],
+  "redacted": 0
+}

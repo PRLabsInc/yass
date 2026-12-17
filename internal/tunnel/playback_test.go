@@ -26,6 +26,8 @@ func TestPlaybackClientRequests(t *testing.T) {
 		switch {
 		case strings.HasSuffix(r.URL.Path, "/playback/diff"):
 			_ = json.NewEncoder(w).Encode(protocol.PlaybackDiffResponse{Checkpoint: q.Get("checkpoint"), Diff: "+x\n"})
+		case strings.HasSuffix(r.URL.Path, "/playback/export"):
+			_ = json.NewEncoder(w).Encode(protocol.PlaybackExport{Format: protocol.PlaybackExportFormat, Version: 1, Playback: protocol.PlaybackResponse{Name: "alpha"}, Redacted: 2})
 		case strings.HasSuffix(r.URL.Path, "/playback/blame"):
 			if q.Get("path") == "gone.txt" {
 				w.WriteHeader(http.StatusNotFound)
@@ -68,6 +70,14 @@ func TestPlaybackClientRequests(t *testing.T) {
 		t.Fatalf("blame error = %v", err)
 	}
 
+	export, err := c.PlaybackExport(ctx, "alpha", true)
+	if err != nil || export.Format != protocol.PlaybackExportFormat || export.Playback.Name != "alpha" || export.Redacted != 2 {
+		t.Fatalf("export: %+v, %v", export, err)
+	}
+	if _, err := c.PlaybackExport(ctx, "alpha", false); err != nil {
+		t.Fatalf("export without content: %v", err)
+	}
+
 	mu.Lock()
 	defer mu.Unlock()
 	want := []string{
@@ -77,6 +87,8 @@ func TestPlaybackClientRequests(t *testing.T) {
 		"GET /v1/sandboxes/alpha/playback/blame?path=dir%2Fit%27s+a%26b%3Dc.txt",
 		"GET /v1/sandboxes/alpha/playback/blame?checkpoint=abc1234&path=a.txt",
 		"GET /v1/sandboxes/alpha/playback/blame?path=gone.txt",
+		"GET /v1/sandboxes/alpha/playback/export?",
+		"GET /v1/sandboxes/alpha/playback/export?content=false",
 	}
 	if strings.Join(seen, "\n") != strings.Join(want, "\n") {
 		t.Fatalf("requests:\n%s\nwant:\n%s", strings.Join(seen, "\n"), strings.Join(want, "\n"))
