@@ -102,6 +102,15 @@ def fact(v):
     return v or "", ""
 
 
+GTM = """  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PJW4D47G"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+"""
+
+
 def head(title, desc, path, ld):
     url = BASE + path
     canon = "" if path == "/404" else f'  <link rel="canonical" href="{url}">\n'
@@ -113,7 +122,7 @@ def head(title, desc, path, ld):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{e(title)}</title>
+{GTM}  <title>{e(title)}</title>
   <meta name="description" content="{e(desc)}">
   <meta name="robots" content="{"noindex" if path == "/404" else ROBOTS}">
 {canon}  <meta name="color-scheme" content="light">
