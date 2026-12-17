@@ -126,7 +126,7 @@ func Markdown(w io.Writer, bundle *protocol.PlaybackExport) error {
 		fmt.Fprintf(&b, " %s.", plainText(strings.ToUpper(note[:1])+note[1:]))
 	}
 	if bundle.Redacted > 0 {
-		fmt.Fprintf(&b, " %d secret values the server knew were replaced with a redaction mark.", bundle.Redacted)
+		b.WriteString(" " + view.RedactedText)
 	}
 	b.WriteString("\n")
 	_, err := io.WriteString(w, b.String())

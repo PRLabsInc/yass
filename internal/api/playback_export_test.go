@@ -239,3 +239,139 @@ func TestPlaybackExportStaysUnderItsSizeLimit(t *testing.T) {
 		t.Fatalf("left out = %v", out.LeftOut)
 	}
 }
+
+const scanPassword = "x7Kq2Lm9" + "Zp4Vt8Wn" + "3Rb6Yc1D"
+
+func scanKeyLines() []string {
+	return []string{
+		"b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW",
+		"QyNTUxOQAAACD7Kq2Lm9Zp4Vt8Wn3Rb6Yc1Df5Hj0Gs2AeUix7Kq2Lm9ZpAAAAJh4Vt8Wn",
+		"3Rb6Yc1Df5Hj0Gs2AeUix7Kq2Lm9Zp4Vt8Wn3Rb6",
+	}
+}
+
+func scanRun(t *testing.T, env *playbackEnv) {
+	t.Helper()
+	env.create(t, "leaky")
+	key := "-----BEGIN OPENSSH " + "PRIVATE KEY-----\n" + strings.Join(scanKeyLines(), "\n") + "\n-----END OPENSSH " + "PRIVATE KEY-----"
+	for _, command := range []string{
+		"printf 'DB_PASSWORD=" + scanPassword + "\\n' > .env",
+		"echo connecting with " + scanPassword,
+		"cat > id_key <<'KEY'\n" + key + "\nKEY",
+		"cat id_key; cat .env >&2",
+	} {
+		if status, body := env.exec(t, "leaky", protocol.ExecRequest{Command: command}); status != http.StatusOK {
+			t.Fatalf("exec %q: %d %s", command, status, body)
+		}
+	}
+}
+
+func TestPlaybackExportRedactsSecretsTheServerNeverStored(t *testing.T) {
+	env, _ := newExportEnv(t)
+	scanRun(t, env)
+
+	out, raw := env.export(t, "leaky", "")
+	if strings.Contains(raw, scanPassword) {
+		t.Fatalf("the password survived somewhere in the export:\n%s", raw)
+	}
+	for _, line := range scanKeyLines() {
+		if strings.Contains(raw, line) {
+			t.Fatalf("a line of the private key survived in the export:\n%s", raw)
+		}
+	}
+	steps := out.Playback.Steps
+	if steps[0].Command != "printf 'DB_PASSWORD=[redacted: generic-api-key]\\n' > .env" {
+		t.Fatalf("step 1 command = %q", steps[0].Command)
+	}
+	if steps[1].Command != "echo connecting with [redacted: generic-api-key]" || steps[1].Stdout != "connecting with [redacted: generic-api-key]\n" {
+		t.Fatalf("a value found in one place must be replaced where it appears bare: %q / %q", steps[1].Command, steps[1].Stdout)
+	}
+	if !strings.Contains(steps[2].Command, "[redacted: private-key]") || steps[3].Stdout != "[redacted: private-key]\n" || steps[3].Stderr != "DB_PASSWORD=[redacted: generic-api-key]\n" {
+		t.Fatalf("steps 3 and 4 = %q / %q / %q", steps[2].Command, steps[3].Stdout, steps[3].Stderr)
+	}
+	if len(out.Diffs) != 2 || !strings.Contains(out.Diffs[0].Diff, "+DB_PASSWORD=[redacted: generic-api-key]") || !strings.Contains(out.Diffs[1].Diff, "[redacted: private-key]") {
+		t.Fatalf("diffs = %+v", out.Diffs)
+	}
+	if len(out.Blames) != 2 || out.Blames[0].Path != ".env" || out.Blames[0].Lines[0].Text != "DB_PASSWORD=[redacted: generic-api-key]" || out.Blames[1].Path != "id_key" || len(out.Blames[1].Lines) != 5 {
+		t.Fatalf("files = %+v", out.Blames)
+	}
+	for i, line := range out.Blames[1].Lines[1:4] {
+		if line.Text != "[redacted: private-key]" {
+			t.Fatalf("key line %d in the file view = %q", i+2, line.Text)
+		}
+	}
+	if out.Redacted != 12 || len(out.LeftOut) != 0 {
+		t.Fatalf("redacted = %d, left out = %v", out.Redacted, out.LeftOut)
+	}
+
+	bare, rawBare := env.export(t, "leaky", "?content=false")
+	if strings.Contains(rawBare, scanPassword) || strings.Contains(rawBare, scanKeyLines()[0]) || bare.Redacted != 3 {
+		t.Fatalf("commands must be scanned when content is left out: redacted %d\n%s", bare.Redacted, rawBare)
+	}
+}
+
+func TestPlaybackExportLeavesOutWhatItCouldNotScan(t *testing.T) {
+	env, _ := newExportEnv(t)
+	scanRun(t, env)
+	env.srv.SetPlaybackScanTime(time.Nanosecond)
+
+	out, raw := env.export(t, "leaky", "")
+	if strings.Contains(raw, scanPassword) || strings.Contains(raw, scanKeyLines()[0]) {
+		t.Fatalf("unscanned content reached the export:\n%s", raw)
+	}
+	for _, step := range out.Playback.Steps {
+		if step.Command != "[left out: could not be checked for secrets in time]" || step.Stdout != "" || step.Stderr != "" || !step.Truncated {
+			t.Fatalf("step %d = %+v", step.Seq, step)
+		}
+	}
+	if len(out.Blames) != 0 || len(out.Diffs) != 2 || out.Diffs[0].Diff != "" || !out.Diffs[0].Truncated {
+		t.Fatalf("diffs and files = %+v / %+v", out.Diffs, out.Blames)
+	}
+	if len(out.LeftOut) != 1 || out.LeftOut[0] != "16 pieces of the record were left out because they could not be checked for secrets in time" {
+		t.Fatalf("left out = %v", out.LeftOut)
+	}
+}
+
+func TestPlaybackExportsCanRunAtTheSameTime(t *testing.T) {
+	env, _ := newExportEnv(t)
+	scanRun(t, env)
+	var wg sync.WaitGroup
+	counts := make([]int, 4)
+	for i := range counts {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			resp := doAuthed(t, "GET", env.ts.URL+"/v1/sandboxes/leaky/playback/export", nil)
+			defer resp.Body.Close()
+			var out protocol.PlaybackExport
+			if resp.StatusCode == http.StatusOK && json.NewDecoder(resp.Body).Decode(&out) == nil {
+				counts[i] = out.Redacted
+			}
+		}()
+	}
+	wg.Wait()
+	for i, n := range counts {
+		if n != 12 {
+			t.Fatalf("export %d redacted %d values, want 12", i, n)
+		}
+	}
+}
+
+func TestPlaybackDiffIsScannedFileByFile(t *testing.T) {
+	env, work := newExportEnv(t)
+	env.create(t, "sums")
+	sum := "example.test/mod v1.0.0 h1:" + "Xl7Ap9dKaEs5kLoOQeQmPWevfnk/DM5qcLcYlA8ys6Y=\n"
+	if err := os.WriteFile(filepath.Join(work, "seed.txt"), []byte("seed\n"), 0o644); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	if status, body := env.exec(t, "sums", protocol.ExecRequest{Command: "printf '" + sum + "' > go.sum && printf 'API_TOKEN=" + scanPassword + "\\n' > config.env"}); status != http.StatusOK {
+		t.Fatalf("exec: %d %s", status, body)
+	}
+	out, raw := env.export(t, "sums", "?")
+	if strings.Contains(raw, scanPassword) {
+		t.Fatalf("the token survived:\n%s", raw)
+	}
+	if len(out.Diffs) != 1 || !strings.Contains(out.Diffs[0].Diff, "+"+strings.TrimSpace(sum)) || !strings.Contains(out.Diffs[0].Diff, "+API_TOKEN=[redacted: generic-api-key]") {
+		t.Fatalf("a checksum in go.sum must stay readable while the token next to it is redacted:\n%s", out.Diffs[0].Diff)
+	}
+}

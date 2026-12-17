@@ -18,3 +18,9 @@ func (s *Server) SetPlaybackPaths(gitDir, workDir string) {
 func PlaybackCapOutput(text string) (string, bool) {
 	return playbackCapOutput(text)
 }
+
+func (s *Server) SetPlaybackScanTime(d time.Duration) {
+	s.playback.mu.Lock()
+	defer s.playback.mu.Unlock()
+	s.playback.scanBudget = d
+}

@@ -215,7 +215,7 @@ paths:
           description: The sandbox is not running, or it has no file states
   /v1/sandboxes/{id}/playback/export:
     get:
-      summary: The whole run as one document to save or share (format yass-playback, version 1). Every step with its output, the diff of every file state, and each changed file with the step that wrote each line. Stored secret values and sandbox tokens are redacted.
+      summary: The whole run as one document to save or share (format yass-playback, version 1). Every step with its output, the diff of every file state, and each changed file with the step that wrote each line. Stored secrets, model keys, sandbox tokens and anything a secret scanner takes for a key, token or password are replaced with a mark.
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
         - { name: content, in: query, schema: { type: boolean, default: true }, description: Set false to leave out command output, diffs and file contents }

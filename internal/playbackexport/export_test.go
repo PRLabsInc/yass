@@ -219,7 +219,7 @@ func TestEmptyRunAndNotes(t *testing.T) {
 		Redacted: 2,
 	}
 	html := render(t, playbackexport.FormatHTML, bundle)
-	for _, want := range []string{"<b>0 steps</b>, 0 file states, 0 files changed", "No steps recorded.", "<li>diffs and file contents are missing: this run has no file states.</li>", "<li>2 secret values the server knew were replaced with a redaction mark.</li>"} {
+	for _, want := range []string{"<b>0 steps</b>, 0 file states, 0 files changed", "No steps recorded.", "<li>diffs and file contents are missing: this run has no file states.</li>", "<li>2 values that are or look like secrets were replaced with a redaction mark.</li>"} {
 		if !strings.Contains(html, want) {
 			t.Fatalf("empty page misses %q", want)
 		}
@@ -228,7 +228,7 @@ func TestEmptyRunAndNotes(t *testing.T) {
 		t.Fatalf("empty page must not offer a failure jump or a files section")
 	}
 	md := render(t, playbackexport.FormatMarkdown, bundle)
-	if !strings.Contains(md, "No steps recorded.\n") || !strings.Contains(md, "Diffs and file contents are missing: this run has no file states. 2 secret values") {
+	if !strings.Contains(md, "No steps recorded.\n") || !strings.Contains(md, "Diffs and file contents are missing: this run has no file states. 2 values that are or look like secrets") {
 		t.Fatalf("empty Markdown:\n%s", md)
 	}
 }
@@ -275,7 +275,7 @@ func TestWriteFilePicksTheFormatFromTheName(t *testing.T) {
 		t.Fatalf("temporary files left behind: %v", entries)
 	}
 	receipt := playbackexport.Receipt("run.html", 2048, bundle)
-	want := "Wrote run.html (2 KB): 4 steps, 1 failed, 3 diffs.\nLeft out: output of step 9 and later was left out: an export holds at most 4 MB.\nRedacted 1 value the server knew (stored secrets, model keys and sandbox tokens).\nRead it before you share it: it holds every recorded command, its output and the file changes, and yass only redacts the secrets and keys it stores itself.\n"
+	want := "Wrote run.html (2 KB): 4 steps, 1 failed, 3 diffs.\nLeft out: output of step 9 and later was left out: an export holds at most 4 MB.\nRedacted 1 value: ones the server stores, and ones a scanner took for keys, tokens or passwords.\nRead it before you share it: it holds every recorded command, its output and the file changes, and a scanner misses things, such as a password inside a database URL.\n"
 	if receipt != want {
 		t.Fatalf("receipt =\n%s", receipt)
 	}

@@ -44,7 +44,7 @@ A record holds commands an agent ran, what they printed, and file contents. Any 
 | `diffs` | One entry per file state, in step order: the unified diff against the state before it. |
 | `blames` | One entry per file that exists at the end of the run: each line with the step that wrote it. |
 | `left_out` | Plain sentences saying what is missing from this record and why. Empty when nothing is. |
-| `redacted` | How many secret values were replaced before the record left the server. |
+| `redacted` | How many values were replaced with a redaction mark before the record left the server. |
 
 `diffs`, `blames` and `left_out` are always lists, never null.
 
@@ -101,7 +101,15 @@ A record holds at most 4 MB of output, diffs and file contents, and file content
 
 ## Secrets
 
-Before a record leaves the server, yass replaces three things with a mark such as `[redacted: PAYMENTS_KEY]`: the value of every secret stored with `yass secrets`, the model provider keys the server holds, and sandbox tokens. It does not look for anything else. A password an agent typed into a command, or a key printed from a file, is still in the record. Read a record before you share it, or export with `--no-content` (`no_content` in MCP, `content=false` in the API and SDKs) to leave out output, diffs and file contents.
+Before a record leaves the server, yass replaces secrets with a mark, in two passes.
+
+First, the values the server stores: every secret added with `yass secrets`, the model provider keys the server holds, and sandbox tokens. These become marks such as `[redacted: PAYMENTS_KEY]`.
+
+Second, a secret scanner, [gitleaks](https://github.com/gitleaks/gitleaks) with its default rules, reads every command, every output, every diff and every file. What it takes for a key, token or password becomes a mark that names the rule, such as `[redacted: github-pat]` or `[redacted: private-key]`. A value found in one place is then replaced everywhere else it appears in the record.
+
+Both passes run before any size limit is applied. If the scan of a piece does not finish within the time the server allows (20 seconds for a whole export), that piece is left out and `left_out` says how many were.
+
+A scanner works from patterns and misses things. Known gaps: a password inside a URL such as `postgres://user:password@host`, and a short or low-randomness password with no label next to it. It also sometimes marks a harmless value, such as a checksum outside a lockfile. Read a record before you share it, or export with `--no-content` (`no_content` in MCP, `content=false` in the API and SDKs) to leave out output, diffs and file contents.
 
 ## Samples
 

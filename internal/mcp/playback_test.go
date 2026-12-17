@@ -286,7 +286,7 @@ func TestPlaybackToolExportWritesOneFileAndReturnsAReceipt(t *testing.T) {
 	if isErr {
 		t.Fatalf("export failed: %s", text)
 	}
-	for _, want := range []string{"Wrote " + path + " (", "): 3 steps, 1 failed, 1 diff.\n", "Redacted 2 values the server knew", "Read it before you share it"} {
+	for _, want := range []string{"Wrote " + path + " (", "): 3 steps, 1 failed, 1 diff.\n", "Redacted 2 values: ones the server stores, and ones a scanner took for keys, tokens or passwords.\n", "Read it before you share it"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("receipt misses %q:\n%s", want, text)
 		}

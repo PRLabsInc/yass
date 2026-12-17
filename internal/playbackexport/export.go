@@ -223,22 +223,23 @@ type fileView struct {
 }
 
 type pageView struct {
-	Bundle      *protocol.PlaybackExport
-	Title       string
-	Name        string
-	StepsText   string
-	StatesText  string
-	FilesText   string
-	Failed      int
-	FirstFailed int
-	When        string
-	Exported    string
-	NotRecorded string
-	Version     string
-	Notice      string
-	LeftOut     []string
-	Steps       []stepView
-	Files       []fileView
+	Bundle       *protocol.PlaybackExport
+	Title        string
+	Name         string
+	StepsText    string
+	StatesText   string
+	FilesText    string
+	Failed       int
+	FirstFailed  int
+	When         string
+	Exported     string
+	NotRecorded  string
+	RedactedText string
+	Version      string
+	Notice       string
+	LeftOut      []string
+	Steps        []stepView
+	Files        []fileView
 }
 
 func diffLines(diff string) []diffLine {
@@ -279,6 +280,11 @@ func buildView(bundle *protocol.PlaybackExport) pageView {
 		NotRecorded: Clean(strings.Join(pb.Summary.NotRecorded, "; ")),
 		Version:     oneLine(bundle.YassVersion, 40),
 		Notice:      Clean(bundle.Notice),
+	}
+	if bundle.Redacted == 1 {
+		view.RedactedText = "1 value that is or looks like a secret was replaced with a redaction mark."
+	} else if bundle.Redacted > 1 {
+		view.RedactedText = fmt.Sprintf("%d values that are or look like secrets were replaced with a redaction mark.", bundle.Redacted)
 	}
 	for _, note := range bundle.LeftOut {
 		view.LeftOut = append(view.LeftOut, Clean(note))
@@ -390,9 +396,9 @@ func Receipt(path string, size int64, bundle *protocol.PlaybackExport) string {
 		fmt.Fprintf(&b, "Left out: %s.\n", note)
 	}
 	if bundle.Redacted > 0 {
-		fmt.Fprintf(&b, "Redacted %s the server knew (stored secrets, model keys and sandbox tokens).\n", plural(bundle.Redacted, "value", "values"))
+		fmt.Fprintf(&b, "Redacted %s: ones the server stores, and ones a scanner took for keys, tokens or passwords.\n", plural(bundle.Redacted, "value", "values"))
 	}
-	b.WriteString("Read it before you share it: it holds every recorded command, its output and the file changes, and yass only redacts the secrets and keys it stores itself.\n")
+	b.WriteString("Read it before you share it: it holds every recorded command, its output and the file changes, and a scanner misses things, such as a password inside a database URL.\n")
 	return b.String()
 }
 

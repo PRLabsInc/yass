@@ -90,7 +90,7 @@ footer { border-top: 1px solid var(--line); padding: 1.5rem 0 3rem; color: var(-
 <ul class="notes">
 <li>Not recorded: {{.NotRecorded}}.</li>
 {{range .LeftOut}}<li>{{.}}.</li>
-{{end}}{{if .Bundle.Redacted}}<li>{{.Bundle.Redacted}} secret values the server knew were replaced with a redaction mark.</li>
+{{end}}{{if .Bundle.Redacted}}<li>{{.RedactedText}}</li>
 {{end}}</ul>
 {{if .FirstFailed}}<a class="jump" href="#step-{{.FirstFailed}}">Jump to the first failure: step {{.FirstFailed}}</a>{{end}}
 </div></header>

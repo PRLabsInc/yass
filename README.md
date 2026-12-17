@@ -174,7 +174,7 @@ yass playback shop --export run.json      # the record itself
 
 The page is a single file with no scripts and no network requests, and it opens on any machine without yass. It leads with the first step that failed. The record inside it is an open format, `yass-playback` version 1, described in [docs/playback-format.md](docs/playback-format.md); the hand-written samples next to the tests ([page](internal/playbackexport/testdata/checkout.html), [Markdown](internal/playbackexport/testdata/checkout.md), [JSON](internal/playbackexport/testdata/checkout.json)) show what four steps look like.
 
-An export holds what the agent ran and what it printed. yass replaces the values it stores itself (`yass secrets`, model keys and sandbox tokens) with a mark, and nothing else: a password typed into a command or printed from a file stays in. Read a file before you send it. Add `--no-content` to keep only the commands and the list of changed files.
+An export holds what the agent ran and what it printed. Before it leaves the server, yass replaces two kinds of value with a mark: the ones it stores itself (`yass secrets`, model keys, sandbox tokens), and anything a secret scanner ([gitleaks](https://github.com/gitleaks/gitleaks), with its default rules) takes for a key, token or password. A scanner misses things, such as a password inside a database URL or a short password with no label, so read a file before you send it. Add `--no-content` to keep only the commands and the list of changed files.
 
 Another agent can read the same record through the `playback` MCP tool, so the one fixing a problem can see what the first one did. File history needs git in the sandbox, which `yass setup` installs.
 

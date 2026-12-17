@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -14,12 +15,16 @@ import (
 	"unicode/utf8"
 
 	"github.com/PRLabsInc/yass/internal/protocol"
+	"github.com/PRLabsInc/yass/internal/secretscan"
 	"github.com/PRLabsInc/yass/internal/version"
 )
 
 const (
 	playbackMinSecretBytes   = 6
 	playbackMinTokenBytes    = 16
+	playbackMinSweepBytes    = 8
+	playbackScanTime         = 20 * time.Second
+	playbackNotScanned       = "[left out: could not be checked for secrets in time]"
 	playbackRedactedToken    = "[redacted: sandbox token]"
 	playbackLeftOutOnRequest = "command output, diffs and file contents were left out on request"
 	playbackLeftOutStopped   = "diffs and file contents are missing: they are read from the sandbox, and it was not running"
@@ -70,11 +75,14 @@ func (s *Server) playbackSub(r *http.Request, h http.HandlerFunc, query url.Valu
 }
 
 type playbackRedactor struct {
-	pairs []string
-	count int
+	ctx     context.Context
+	pairs   []string
+	found   map[string]string
+	count   int
+	skipped int
 }
 
-func (p *playbackRedactor) apply(text string) string {
+func (p *playbackRedactor) stored(text string) string {
 	if text == "" {
 		return text
 	}
@@ -89,6 +97,121 @@ func (p *playbackRedactor) apply(text string) string {
 		text = playbackTokenRe.ReplaceAllLiteralString(text, playbackRedactedToken)
 	}
 	return text
+}
+
+func (p *playbackRedactor) apply(text, path string) (string, bool) {
+	text = p.stored(text)
+	findings, ok := secretscan.Scan(p.ctx, text, path)
+	if !ok {
+		p.skipped++
+		return "", false
+	}
+	for _, f := range findings {
+		mark := "[redacted: " + f.Rule + "]"
+		for _, value := range f.Values {
+			if _, seen := p.found[value]; !seen {
+				p.found[value] = mark
+			}
+			if n := strings.Count(text, value); n > 0 {
+				p.count += n
+				text = strings.ReplaceAll(text, value, mark)
+			}
+		}
+	}
+	return text, true
+}
+
+func (p *playbackRedactor) sweep(fields ...*string) {
+	values := make([]string, 0, len(p.found))
+	for value := range p.found {
+		if len(value) >= playbackMinSweepBytes {
+			values = append(values, value)
+		}
+	}
+	sort.Slice(values, func(i, j int) bool {
+		if len(values[i]) != len(values[j]) {
+			return len(values[i]) > len(values[j])
+		}
+		return values[i] < values[j]
+	})
+	for _, field := range fields {
+		for _, value := range values {
+			if n := strings.Count(*field, value); n > 0 {
+				p.count += n
+				*field = strings.ReplaceAll(*field, value, p.found[value])
+			}
+		}
+	}
+}
+
+func playbackDiffFiles(diff string) []string {
+	const head = "\ndiff --git "
+	var parts []string
+	for {
+		i := strings.Index(diff, head)
+		if i < 0 {
+			return append(parts, diff)
+		}
+		parts = append(parts, diff[:i+1])
+		diff = diff[i+1:]
+	}
+}
+
+func playbackDiffPath(part string) string {
+	for _, line := range strings.SplitN(part, "\n", 8) {
+		if after, ok := strings.CutPrefix(line, "+++ b/"); ok {
+			return strings.TrimSpace(after)
+		}
+	}
+	for _, line := range strings.SplitN(part, "\n", 8) {
+		if after, ok := strings.CutPrefix(line, "--- a/"); ok {
+			return strings.TrimSpace(after)
+		}
+	}
+	return ""
+}
+
+func (p *playbackRedactor) diff(diff string) (string, bool) {
+	var b strings.Builder
+	for _, part := range playbackDiffFiles(diff) {
+		clean, ok := p.apply(part, playbackDiffPath(part))
+		if !ok {
+			return "", false
+		}
+		b.WriteString(clean)
+	}
+	return b.String(), true
+}
+
+func (p *playbackRedactor) lines(path string, lines []protocol.PlaybackBlameLine) bool {
+	texts := make([]string, len(lines))
+	for i := range lines {
+		lines[i].Text = p.stored(lines[i].Text)
+		texts[i] = lines[i].Text
+	}
+	findings, ok := secretscan.Scan(p.ctx, strings.Join(texts, "\n"), path)
+	if !ok {
+		p.skipped++
+		return false
+	}
+	for _, f := range findings {
+		mark := "[redacted: " + f.Rule + "]"
+		for _, value := range f.Values {
+			if _, seen := p.found[value]; !seen {
+				p.found[value] = mark
+			}
+			if strings.Contains(value, "\n") {
+				continue
+			}
+			for i := range lines {
+				if n := strings.Count(lines[i].Text, value); n > 0 {
+					p.count += n
+					lines[i].Text = strings.ReplaceAll(lines[i].Text, value, mark)
+				}
+			}
+		}
+	}
+	return true
 }
 
 func (s *Server) playbackRedactor(r *http.Request) (*playbackRedactor, error) {
@@ -115,7 +238,7 @@ func (s *Server) playbackRedactor(r *http.Request) (*playbackRedactor, error) {
 		all = append(all, known{acc.Secret, mark})
 	}
 	sort.SliceStable(all, func(i, j int) bool { return len(all[i].value) > len(all[j].value) })
-	red := &playbackRedactor{}
+	red := &playbackRedactor{found: map[string]string{}}
 	for _, k := range all {
 		if len(k.value) >= playbackMinSecretBytes {
 			red.pairs = append(red.pairs, k.value, k.mark)
@@ -183,17 +306,31 @@ func (s *Server) handlePlaybackExport(w http.ResponseWriter, r *http.Request) {
 		out.Playback.Steps = []protocol.PlaybackStep{}
 	}
 
+	if err := secretscan.Ready(); err != nil {
+		writeJSON(w, http.StatusInternalServerError, protocol.ErrorResponse{Error: "the secret scanner could not start, so nothing was exported: " + err.Error()})
+		return
+	}
 	red, err := s.playbackRedactor(r)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, protocol.ErrorResponse{Error: "could not read stored secrets to redact them, so nothing was exported: " + err.Error()})
 		return
 	}
+	ctx, cancel := context.WithTimeout(r.Context(), s.playback.scanTime())
+	defer cancel()
+	red.ctx = ctx
 	for i := range out.Playback.Steps {
 		step := &out.Playback.Steps[i]
-		step.Command = red.apply(step.Command)
-		step.Stdout = red.apply(step.Stdout)
-		step.Stderr = red.apply(step.Stderr)
-		step.Error = red.apply(step.Error)
+		var ok bool
+		if step.Command, ok = red.apply(step.Command, ""); !ok {
+			step.Command = playbackNotScanned
+		}
+		step.Error = red.stored(step.Error)
+		if step.Stdout, ok = red.apply(step.Stdout, ""); !ok {
+			step.Truncated = true
+		}
+		if step.Stderr, ok = red.apply(step.Stderr, ""); !ok {
+			step.Truncated = true
+		}
 	}
 
 	if withContent {
@@ -221,6 +358,27 @@ func (s *Server) handlePlaybackExport(w http.ResponseWriter, r *http.Request) {
 	} else {
 		out.LeftOut = append(out.LeftOut, playbackLeftOutOnRequest)
 	}
+
+	var fields []*string
+	for i := range out.Playback.Steps {
+		step := &out.Playback.Steps[i]
+		fields = append(fields, &step.Command, &step.Stdout, &step.Stderr, &step.Error)
+	}
+	for i := range out.Diffs {
+		fields = append(fields, &out.Diffs[i].Diff)
+	}
+	for i := range out.Blames {
+		for j := range out.Blames[i].Lines {
+			fields = append(fields, &out.Blames[i].Lines[j].Text)
+		}
+	}
+	for i := range out.LeftOut {
+		fields = append(fields, &out.LeftOut[i])
+	}
+	red.sweep(fields...)
+	if red.skipped > 0 {
+		out.LeftOut = append(out.LeftOut, fmt.Sprintf("%d pieces of the record were left out because they could not be checked for secrets in time", red.skipped))
+	}
 	out.Redacted = red.count
 	writeJSON(w, http.StatusOK, out)
 }
@@ -244,10 +402,13 @@ func (s *Server) playbackExportContent(r *http.Request, out *protocol.PlaybackEx
 				return
 			}
 			if status != http.StatusOK {
-				out.LeftOut = append(out.LeftOut, fmt.Sprintf("diff of file state %s (step %d) could not be read: %s", playbackShortID(cp.ID), cp.Step, red.apply(bad.Error)))
+				out.LeftOut = append(out.LeftOut, fmt.Sprintf("diff of file state %s (step %d) could not be read: %s", playbackShortID(cp.ID), cp.Step, red.stored(bad.Error)))
 				continue
 			}
-			diff.Diff = red.apply(diff.Diff)
+			var ok bool
+			if diff.Diff, ok = red.diff(diff.Diff); !ok {
+				diff.Truncated = true
+			}
 			if len(diff.Diff) > budget {
 				diff.Diff = strings.ToValidUTF8(diff.Diff[:budget], "")
 				diff.Truncated = true
@@ -275,9 +436,11 @@ func (s *Server) playbackExportContent(r *http.Request, out *protocol.PlaybackEx
 			binary++
 			continue
 		}
+		if !red.lines(f.Path, blame.Lines) {
+			continue
+		}
 		size := 0
 		for i := range blame.Lines {
-			blame.Lines[i].Text = red.apply(blame.Lines[i].Text)
 			size += len(blame.Lines[i].Text) + 1
 			if size > budget {
 				blame.Lines = blame.Lines[:i]
@@ -314,4 +477,13 @@ func playbackShortID(id string) string {
 		return id[:10]
 	}
 	return id
+}
+
+func (p *playbackRecorder) scanTime() time.Duration {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.scanBudget > 0 {
+		return p.scanBudget
+	}
+	return playbackScanTime
 }

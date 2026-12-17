@@ -57,6 +57,8 @@ type playbackRecorder struct {
 	workDir  string
 	watch    bool
 	boxes    map[string]*playbackBox
+
+	scanBudget time.Duration
 }
 
 func playbackWatchTag(v string) string {
