@@ -8,7 +8,7 @@ The same document comes from all four places:
 | :--- | :--- |
 | CLI | `yass playback <box> --export run.json` (`.html` and `.md` render the same record) |
 | API | `GET /v1/sandboxes/{id}/playback/export` |
-| MCP | the `playback` tool with `export` set to a path |
+| MCP | the `playback` tool with `export` set to a path for a new file |
 | SDKs | `playback_export(box)` in Python, `playbackExport(box)` in TypeScript |
 
 A page written with `--export run.html` carries the full record too, in the element `<script type="application/json" id="yass-playback">`.
@@ -101,8 +101,8 @@ A record holds at most 4 MB of output, diffs and file contents, and file content
 
 ## Secrets
 
-Before a record leaves the server, yass replaces two things with a mark such as `[redacted: PAYMENTS_KEY]`: the value of every secret stored with `yass secrets`, and sandbox tokens. It does not look for anything else. A password an agent typed into a command, or a key printed from a file, is still in the record. Read a record before you share it, or export with `--no-output` (`content=false` in the API) to leave out output, diffs and file contents.
+Before a record leaves the server, yass replaces three things with a mark such as `[redacted: PAYMENTS_KEY]`: the value of every secret stored with `yass secrets`, the model provider keys the server holds, and sandbox tokens. It does not look for anything else. A password an agent typed into a command, or a key printed from a file, is still in the record. Read a record before you share it, or export with `--no-content` (`no_content` in MCP, `content=false` in the API and SDKs) to leave out output, diffs and file contents.
 
 ## Samples
 
-The repository keeps one small run in all three forms: [checkout.json](../internal/playbackexport/testdata/checkout.json), [checkout.html](../internal/playbackexport/testdata/checkout.html) and [checkout.md](../internal/playbackexport/testdata/checkout.md).
+The repository keeps one small hand-written sample in all three forms: [checkout.json](../internal/playbackexport/testdata/checkout.json), [checkout.html](../internal/playbackexport/testdata/checkout.html) and [checkout.md](../internal/playbackexport/testdata/checkout.md).

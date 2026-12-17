@@ -3,6 +3,7 @@ package playbackexport
 import (
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html/template"
 	"io"
@@ -348,7 +349,7 @@ func HTML(w io.Writer, bundle *protocol.PlaybackExport) error {
 	return page.Execute(w, buildView(bundle))
 }
 
-func WriteFile(path string, bundle *protocol.PlaybackExport) (int64, error) {
+func WriteFile(path string, bundle *protocol.PlaybackExport, overwrite bool) (int64, error) {
 	format, err := FormatForPath(path)
 	if err != nil {
 		return 0, err
@@ -370,7 +371,12 @@ func WriteFile(path string, bundle *protocol.PlaybackExport) (int64, error) {
 	if err := tmp.Close(); err != nil {
 		return 0, err
 	}
-	if err := os.Rename(tmp.Name(), path); err != nil {
+	if overwrite {
+		err = os.Rename(tmp.Name(), path)
+	} else if err = os.Link(tmp.Name(), path); errors.Is(err, os.ErrExist) {
+		err = fmt.Errorf("%s already exists: pick a path that is not in use", path)
+	}
+	if err != nil {
 		return 0, err
 	}
 	return info.Size(), nil
@@ -384,9 +390,9 @@ func Receipt(path string, size int64, bundle *protocol.PlaybackExport) string {
 		fmt.Fprintf(&b, "Left out: %s.\n", note)
 	}
 	if bundle.Redacted > 0 {
-		fmt.Fprintf(&b, "Redacted %s the server knew (stored secrets and sandbox tokens).\n", plural(bundle.Redacted, "value", "values"))
+		fmt.Fprintf(&b, "Redacted %s the server knew (stored secrets, model keys and sandbox tokens).\n", plural(bundle.Redacted, "value", "values"))
 	}
-	b.WriteString("Read it before you share it: it holds every recorded command, its output and the file changes, and yass only redacts secrets it stores itself.\n")
+	b.WriteString("Read it before you share it: it holds every recorded command, its output and the file changes, and yass only redacts the secrets and keys it stores itself.\n")
 	return b.String()
 }
 

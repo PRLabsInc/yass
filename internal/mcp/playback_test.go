@@ -300,17 +300,18 @@ func TestPlaybackToolExportWritesOneFileAndReturnsAReceipt(t *testing.T) {
 	}
 
 	md := filepath.Join(dir, "run.md")
-	if text, isErr = callPlayback(t, fake, map[string]any{"sandbox": "alpha", "export": md, "no_output": true}); isErr {
+	if text, isErr = callPlayback(t, fake, map[string]any{"sandbox": "alpha", "export": md, "no_content": true}); isErr {
 		t.Fatalf("markdown export failed: %s", text)
 	}
 	if got, err := os.ReadFile(md); err != nil || !strings.HasPrefix(string(got), "# Playback of alpha\n") {
 		t.Fatalf("markdown export: err %v", err)
 	}
 	if len(fake.content) != 2 || !fake.content[0] || fake.content[1] {
-		t.Fatalf("no_output must reach the server as content=false: %v", fake.content)
+		t.Fatalf("no_content must reach the server as content=false: %v", fake.content)
 	}
 
 	for args, want := range map[string]string{
+		path:                                   "already exists",
 		filepath.Join(dir, "run.txt"):          ".html, .md or .json",
 		filepath.Join(dir, "nope", "run.html"): "no such file or directory",
 	} {
@@ -318,7 +319,7 @@ func TestPlaybackToolExportWritesOneFileAndReturnsAReceipt(t *testing.T) {
 			t.Fatalf("export to %s: isErr %v, %s", args, isErr, text)
 		}
 	}
-	if text, isErr = callPlayback(t, fake, map[string]any{"sandbox": "missing", "export": path}); !isErr || !strings.Contains(text, "sandbox not found") {
+	if text, isErr = callPlayback(t, fake, map[string]any{"sandbox": "missing", "export": filepath.Join(dir, "other.html")}); !isErr || !strings.Contains(text, "sandbox not found") {
 		t.Fatalf("missing sandbox: isErr %v, %s", isErr, text)
 	}
 	if text, isErr = callPlayback(t, &playbackFake{}, map[string]any{"sandbox": "alpha", "export": path}); !isErr || text != "playback export is not available on this connection" {

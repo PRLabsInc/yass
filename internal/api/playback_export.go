@@ -19,6 +19,7 @@ import (
 
 const (
 	playbackMinSecretBytes   = 6
+	playbackMinTokenBytes    = 16
 	playbackRedactedToken    = "[redacted: sandbox token]"
 	playbackLeftOutOnRequest = "command output, diffs and file contents were left out on request"
 	playbackLeftOutStopped   = "diffs and file contents are missing: they are read from the sandbox, and it was not running"
@@ -90,6 +91,56 @@ func (p *playbackRedactor) apply(text string) string {
 	return text
 }
 
+func (s *Server) playbackRedactor(r *http.Request) (*playbackRedactor, error) {
+	secrets, err := s.store.ListDecryptedSecrets(r.Context(), s.masterKey)
+	if err != nil {
+		return nil, err
+	}
+	accounts, err := s.store.ListDecryptedAccounts(r.Context(), s.masterKey)
+	if err != nil {
+		return nil, err
+	}
+	type known struct{ value, mark string }
+	var all []known
+	for _, sec := range secrets {
+		all = append(all, known{sec.Value, "[redacted: " + sec.Name + "]"})
+	}
+	for _, acc := range accounts {
+		mark := "[redacted: " + acc.Provider + " key]"
+		var fields map[string]any
+		if json.Unmarshal([]byte(acc.Secret), &fields) == nil {
+			playbackSecretStrings(fields, func(v string) { all = append(all, known{v, mark}) })
+			continue
+		}
+		all = append(all, known{acc.Secret, mark})
+	}
+	sort.SliceStable(all, func(i, j int) bool { return len(all[i].value) > len(all[j].value) })
+	red := &playbackRedactor{}
+	for _, k := range all {
+		if len(k.value) >= playbackMinSecretBytes {
+			red.pairs = append(red.pairs, k.value, k.mark)
+		}
+	}
+	return red, nil
+}
+
+func playbackSecretStrings(v any, add func(string)) {
+	switch t := v.(type) {
+	case string:
+		if len(t) >= playbackMinTokenBytes {
+			add(t)
+		}
+	case map[string]any:
+		for _, child := range t {
+			playbackSecretStrings(child, add)
+		}
+	case []any:
+		for _, child := range t {
+			playbackSecretStrings(child, add)
+		}
+	}
+}
+
 func (s *Server) handlePlaybackExport(w http.ResponseWriter, r *http.Request) {
 	withContent, err := playbackBoolParam(r, "content")
 	if err != nil {
@@ -132,8 +183,21 @@ func (s *Server) handlePlaybackExport(w http.ResponseWriter, r *http.Request) {
 		out.Playback.Steps = []protocol.PlaybackStep{}
 	}
 
-	budget := protocol.PlaybackExportMaxBytes
+	red, err := s.playbackRedactor(r)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, protocol.ErrorResponse{Error: "could not read stored secrets to redact them, so nothing was exported: " + err.Error()})
+		return
+	}
+	for i := range out.Playback.Steps {
+		step := &out.Playback.Steps[i]
+		step.Command = red.apply(step.Command)
+		step.Stdout = red.apply(step.Stdout)
+		step.Stderr = red.apply(step.Stderr)
+		step.Error = red.apply(step.Error)
+	}
+
 	if withContent {
+		budget := protocol.PlaybackExportMaxBytes
 		cutFrom := 0
 		for i := range out.Playback.Steps {
 			step := &out.Playback.Steps[i]
@@ -153,43 +217,15 @@ func (s *Server) handlePlaybackExport(w http.ResponseWriter, r *http.Request) {
 			out.LeftOut = append(out.LeftOut, fmt.Sprintf("output of step %d and later was left out: an export holds at most %d MB", cutFrom, protocol.PlaybackExportMaxBytes/(1024*1024)))
 			budget = 0
 		}
-		s.playbackExportContent(r, &out, budget)
+		s.playbackExportContent(r, &out, red, budget)
 	} else {
 		out.LeftOut = append(out.LeftOut, playbackLeftOutOnRequest)
-	}
-
-	red := &playbackRedactor{}
-	secrets, err := s.store.ListDecryptedSecrets(r.Context(), s.masterKey)
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, protocol.ErrorResponse{Error: "could not read stored secrets to redact them, so nothing was exported: " + err.Error()})
-		return
-	}
-	sort.SliceStable(secrets, func(i, j int) bool { return len(secrets[i].Value) > len(secrets[j].Value) })
-	for _, sec := range secrets {
-		if len(sec.Value) >= playbackMinSecretBytes {
-			red.pairs = append(red.pairs, sec.Value, "[redacted: "+sec.Name+"]")
-		}
-	}
-	for i := range out.Playback.Steps {
-		step := &out.Playback.Steps[i]
-		step.Command = red.apply(step.Command)
-		step.Stdout = red.apply(step.Stdout)
-		step.Stderr = red.apply(step.Stderr)
-		step.Error = red.apply(step.Error)
-	}
-	for i := range out.Diffs {
-		out.Diffs[i].Diff = red.apply(out.Diffs[i].Diff)
-	}
-	for i := range out.Blames {
-		for j := range out.Blames[i].Lines {
-			out.Blames[i].Lines[j].Text = red.apply(out.Blames[i].Lines[j].Text)
-		}
 	}
 	out.Redacted = red.count
 	writeJSON(w, http.StatusOK, out)
 }
 
-func (s *Server) playbackExportContent(r *http.Request, out *protocol.PlaybackExport, budget int) {
+func (s *Server) playbackExportContent(r *http.Request, out *protocol.PlaybackExport, red *playbackRedactor, budget int) {
 	if !out.Playback.FileStates {
 		out.LeftOut = append(out.LeftOut, playbackLeftOutNoStates)
 		return
@@ -208,12 +244,14 @@ func (s *Server) playbackExportContent(r *http.Request, out *protocol.PlaybackEx
 				return
 			}
 			if status != http.StatusOK {
-				out.LeftOut = append(out.LeftOut, fmt.Sprintf("diff of file state %s (step %d) could not be read: %s", playbackShortID(cp.ID), cp.Step, bad.Error))
+				out.LeftOut = append(out.LeftOut, fmt.Sprintf("diff of file state %s (step %d) could not be read: %s", playbackShortID(cp.ID), cp.Step, red.apply(bad.Error)))
 				continue
 			}
+			diff.Diff = red.apply(diff.Diff)
 			if len(diff.Diff) > budget {
 				diff.Diff = strings.ToValidUTF8(diff.Diff[:budget], "")
 				diff.Truncated = true
+				cut = true
 			}
 			budget -= len(diff.Diff)
 			out.Diffs = append(out.Diffs, diff)
@@ -238,8 +276,9 @@ func (s *Server) playbackExportContent(r *http.Request, out *protocol.PlaybackEx
 			continue
 		}
 		size := 0
-		for i, line := range blame.Lines {
-			size += len(line.Text) + 1
+		for i := range blame.Lines {
+			blame.Lines[i].Text = red.apply(blame.Lines[i].Text)
+			size += len(blame.Lines[i].Text) + 1
 			if size > budget {
 				blame.Lines = blame.Lines[:i]
 				blame.Truncated = true

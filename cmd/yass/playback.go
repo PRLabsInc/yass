@@ -14,7 +14,7 @@ import (
 	"github.com/PRLabsInc/yass/internal/protocol"
 )
 
-const playbackUsage = "usage: yass playback <id|name> [--json] [--step N] [--diff <checkpoint>] [--blame <path>] [--checkpoint <id>] [--export <file.html|.md|.json>] [--no-output]"
+const playbackUsage = "usage: yass playback <id|name> [--json] [--step N] [--diff <checkpoint>] [--blame <path>] [--checkpoint <id>] [--export <file.html|.md|.json>] [--no-content]"
 
 func cmdPlayback(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("playback", flag.ExitOnError)
@@ -24,8 +24,8 @@ func cmdPlayback(ctx context.Context, args []string) error {
 	blame := fs.String("blame", "", "show which step wrote each line of a file")
 	checkpoint := fs.String("checkpoint", "", "with --blame: read the file as of this checkpoint (default latest)")
 	export := fs.String("export", "", "write the whole run to one file to share: .html, .md or .json")
-	noOutput := fs.Bool("no-output", false, "with --export: leave out command output, diffs and file contents")
-	if err := fs.Parse(reorderFlags(args, map[string]bool{"json": true, "no-output": true})); err != nil {
+	noContent := fs.Bool("no-content", false, "with --export: leave out command output, diffs and file contents")
+	if err := fs.Parse(reorderFlags(args, map[string]bool{"json": true, "no-content": true})); err != nil {
 		return err
 	}
 	if fs.NArg() != 1 {
@@ -39,8 +39,8 @@ func cmdPlayback(ctx context.Context, args []string) error {
 		if _, err := playbackexport.FormatForPath(*export); err != nil {
 			return err
 		}
-	} else if *noOutput {
-		return fmt.Errorf("--no-output only applies to --export")
+	} else if *noContent {
+		return fmt.Errorf("--no-content only applies to --export")
 	}
 
 	tc, _, err := connectActive()
@@ -50,11 +50,11 @@ func cmdPlayback(ctx context.Context, args []string) error {
 	defer tc.Close()
 
 	if *export != "" {
-		bundle, err := tc.PlaybackExport(ctx, name, !*noOutput)
+		bundle, err := tc.PlaybackExport(ctx, name, !*noContent)
 		if err != nil {
 			return err
 		}
-		size, err := playbackexport.WriteFile(*export, bundle)
+		size, err := playbackexport.WriteFile(*export, bundle, true)
 		if err != nil {
 			return err
 		}

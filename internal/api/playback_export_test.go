@@ -86,10 +86,17 @@ func TestPlaybackExportHoldsTheWholeRunAndRedactsKnownSecrets(t *testing.T) {
 		t.Fatalf("add secret: status %d", resp.StatusCode)
 	}
 
+	const modelKey = "sk-test-model-key-0123456789abcdef"
+	account := doAuthed(t, "POST", env.ts.URL+"/v1/accounts", protocol.AddAIAccountRequest{Provider: "anthropic", Label: "test", Secret: modelKey})
+	account.Body.Close()
+	if account.StatusCode != http.StatusCreated && account.StatusCode != http.StatusOK {
+		t.Fatalf("add account: status %d", account.StatusCode)
+	}
+
 	commands := []string{
 		`printf 'total = 0\n' > cart.py`,
 		`printf 'key = "` + exportSecret + `"\n# ` + exportPayload + `\n' >> cart.py && echo "using ` + exportSecret + ` and ` + exportToken + `" && echo '` + exportPayload + `'`,
-		`printf '\000\001\377compiled\n' > cart.pyc; echo "AssertionError: ` + exportSecret + `" >&2; exit 3`,
+		`printf '\000\001\377compiled\n' > cart.pyc; echo "AssertionError: ` + exportSecret + ` ` + modelKey + `" >&2; exit 3`,
 	}
 	for _, command := range commands {
 		if status, body := env.exec(t, "checkout", protocol.ExecRequest{Command: command}); status != http.StatusOK {
@@ -101,11 +108,11 @@ func TestPlaybackExportHoldsTheWholeRunAndRedactsKnownSecrets(t *testing.T) {
 	if out.Format != protocol.PlaybackExportFormat || out.Version != protocol.PlaybackExportVersion || out.Notice != protocol.PlaybackExportNotice || out.YassVersion == "" || out.ExportedAt.IsZero() {
 		t.Fatalf("envelope = %+v", out)
 	}
-	if strings.Contains(raw, exportSecret) || strings.Contains(raw, exportToken) {
+	if strings.Contains(raw, exportSecret) || strings.Contains(raw, exportToken) || strings.Contains(raw, modelKey) {
 		t.Fatalf("a secret the server knows survived the export:\n%s", raw)
 	}
-	if out.Redacted != 9 {
-		t.Fatalf("redacted = %d, want 9: four in commands, two in stdout, one each in stderr, the diff and the file\n%s", out.Redacted, raw)
+	if out.Redacted != 11 {
+		t.Fatalf("redacted = %d, want 11: five in commands, two in stdout, two in stderr, one each in the diff and the file\n%s", out.Redacted, raw)
 	}
 	if len(out.Playback.Steps) != 3 || out.Playback.NextFrom != 0 || out.Playback.Summary.FailedSteps != 1 {
 		t.Fatalf("steps = %+v", out.Playback.Summary)
@@ -114,7 +121,7 @@ func TestPlaybackExportHoldsTheWholeRunAndRedactsKnownSecrets(t *testing.T) {
 	if !strings.Contains(second.Command, "[redacted: PAYMENTS_KEY]") || !strings.Contains(second.Stdout, "using [redacted: PAYMENTS_KEY] and [redacted: sandbox token]") || !strings.Contains(second.Stdout, exportPayload) {
 		t.Fatalf("step 2 = %+v", second)
 	}
-	if third.Status != protocol.PlaybackStatusFailed || third.ExitCode != 3 || third.Stderr != "AssertionError: [redacted: PAYMENTS_KEY]\n" {
+	if third.Status != protocol.PlaybackStatusFailed || third.ExitCode != 3 || third.Stderr != "AssertionError: [redacted: PAYMENTS_KEY] [redacted: anthropic key]\n" {
 		t.Fatalf("step 3 = %+v", third)
 	}
 	if len(out.Diffs) != 3 || out.Diffs[0].Step != 1 || out.Diffs[1].Step != 2 || out.Diffs[2].Step != 3 || strings.Contains(out.Diffs[2].Diff, "compiled") || out.Diffs[1].Checkpoint != second.Checkpoints[0].ID {
@@ -150,7 +157,7 @@ func TestPlaybackExportHoldsTheWholeRunAndRedactsKnownSecrets(t *testing.T) {
 	if strings.Contains(rawBare, exportSecret) || bare.Playback.Steps[2].Stderr != "" || bare.Playback.Steps[1].Stdout != "" || len(bare.Diffs) != 0 || len(bare.Blames) != 0 {
 		t.Fatalf("content=false must leave out output, diffs and files:\n%s", rawBare)
 	}
-	if len(bare.Playback.Steps) != 3 || len(bare.Playback.Steps[1].Checkpoints) != 1 || bare.Redacted != 4 || len(bare.LeftOut) != 1 || !strings.Contains(bare.LeftOut[0], "left out on request") {
+	if len(bare.Playback.Steps) != 3 || len(bare.Playback.Steps[1].Checkpoints) != 1 || bare.Redacted != 5 || len(bare.LeftOut) != 1 || !strings.Contains(bare.LeftOut[0], "left out on request") {
 		t.Fatalf("content=false export = redacted %d, left out %v", bare.Redacted, bare.LeftOut)
 	}
 

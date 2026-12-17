@@ -240,7 +240,7 @@ func TestWriteFilePicksTheFormatFromTheName(t *testing.T) {
 	bundle.LeftOut = []string{"output of step 9 and later was left out: an export holds at most 4 MB"}
 	for name, lead := range map[string]string{"run.html": "<!doctype html>", "run.HTM": "<!doctype html>", "run.md": "# Playback of checkout", "run.json": "{\n  \"format\": \"yass-playback\""} {
 		path := filepath.Join(dir, name)
-		size, err := playbackexport.WriteFile(path, bundle)
+		size, err := playbackexport.WriteFile(path, bundle, true)
 		if err != nil {
 			t.Fatalf("write %s: %v", name, err)
 		}
@@ -253,14 +253,29 @@ func TestWriteFilePicksTheFormatFromTheName(t *testing.T) {
 	if len(entries) != 4 {
 		t.Fatalf("temporary files left behind: %v", entries)
 	}
-	if _, err := playbackexport.WriteFile(filepath.Join(dir, "run.txt"), bundle); err == nil || !strings.Contains(err.Error(), ".html, .md or .json") {
+	if _, err := playbackexport.WriteFile(filepath.Join(dir, "run.txt"), bundle, true); err == nil || !strings.Contains(err.Error(), ".html, .md or .json") {
 		t.Fatalf("unknown extension: %v", err)
 	}
-	if _, err := playbackexport.WriteFile(filepath.Join(dir, "missing", "run.html"), bundle); err == nil {
+	if _, err := playbackexport.WriteFile(filepath.Join(dir, "missing", "run.html"), bundle, true); err == nil {
 		t.Fatalf("a missing folder must be an error")
 	}
+	kept := filepath.Join(dir, "run.md")
+	before, _ := os.ReadFile(kept)
+	if _, err := playbackexport.WriteFile(kept, checkoutRun(), false); err == nil || !strings.Contains(err.Error(), "already exists") {
+		t.Fatalf("writing over a file without overwrite: %v", err)
+	}
+	if after, _ := os.ReadFile(kept); string(after) != string(before) {
+		t.Fatalf("a refused write changed the file")
+	}
+	fresh := filepath.Join(dir, "fresh.md")
+	if _, err := playbackexport.WriteFile(fresh, checkoutRun(), false); err != nil {
+		t.Fatalf("writing a new file without overwrite: %v", err)
+	}
+	if entries, _ = os.ReadDir(dir); len(entries) != 5 {
+		t.Fatalf("temporary files left behind: %v", entries)
+	}
 	receipt := playbackexport.Receipt("run.html", 2048, bundle)
-	want := "Wrote run.html (2 KB): 4 steps, 1 failed, 3 diffs.\nLeft out: output of step 9 and later was left out: an export holds at most 4 MB.\nRedacted 1 value the server knew (stored secrets and sandbox tokens).\nRead it before you share it: it holds every recorded command, its output and the file changes, and yass only redacts secrets it stores itself.\n"
+	want := "Wrote run.html (2 KB): 4 steps, 1 failed, 3 diffs.\nLeft out: output of step 9 and later was left out: an export holds at most 4 MB.\nRedacted 1 value the server knew (stored secrets, model keys and sandbox tokens).\nRead it before you share it: it holds every recorded command, its output and the file changes, and yass only redacts the secrets and keys it stores itself.\n"
 	if receipt != want {
 		t.Fatalf("receipt =\n%s", receipt)
 	}

@@ -156,6 +156,29 @@ func (s *Store) DeleteAIAccount(ctx context.Context, idOrProviderOrLabel string)
 	return id, err
 }
 
+func (s *Store) ListDecryptedAccounts(ctx context.Context, masterKey []byte) ([]DecryptedAccount, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT id, provider, label, credential_enc FROM ai_accounts ORDER BY created_at`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []DecryptedAccount
+	for rows.Next() {
+		var a DecryptedAccount
+		var enc []byte
+		if err := rows.Scan(&a.ID, &a.Provider, &a.Label, &enc); err != nil {
+			return nil, err
+		}
+		sec, err := decryptSecret(masterKey, enc)
+		if err != nil {
+			return nil, fmt.Errorf("decrypt account %s: %w", a.ID, err)
+		}
+		a.Secret = sec
+		out = append(out, a)
+	}
+	return out, rows.Err()
+}
+
 func (s *Store) GetProviderAccount(ctx context.Context, masterKey []byte, provider string) (*DecryptedAccount, error) {
 	var a DecryptedAccount
 	var enc []byte

@@ -41,8 +41,8 @@ func playbackToolDefinition() map[string]any {
 				"diff":       map[string]string{"type": "string", "description": "Checkpoint id: return the unified diff of that file state against the one before it"},
 				"blame":      map[string]string{"type": "string", "description": "File path relative to the sandbox work dir: return each line with the step that wrote it"},
 				"checkpoint": map[string]string{"type": "string", "description": "With blame: read the file as of this checkpoint id (default: the latest)"},
-				"export":     map[string]string{"type": "string", "description": "Path on this machine ending in .html, .md or .json: write the whole run there as one file a person can open or share, and return a short receipt instead of the record"},
-				"no_output":  map[string]string{"type": "boolean", "description": "With export: leave out command output, diffs and file contents"},
+				"export":     map[string]string{"type": "string", "description": "Path on this machine for a new file ending in .html, .md or .json (an existing file is never replaced): write the whole run there as one file a person can open or share, and return a short receipt instead of the record"},
+				"no_content": map[string]string{"type": "boolean", "description": "With export: leave out command output, diffs and file contents"},
 			},
 		},
 	}
@@ -63,7 +63,7 @@ func callPlaybackTool(ctx context.Context, c Client, rawArgs json.RawMessage) (s
 		Blame      string `json:"blame"`
 		Checkpoint string `json:"checkpoint"`
 		Export     string `json:"export"`
-		NoOutput   bool   `json:"no_output"`
+		NoContent  bool   `json:"no_content"`
 	}
 	if err := json.Unmarshal(rawArgs, &args); err != nil || args.Sandbox == "" {
 		return "sandbox is required", true
@@ -84,11 +84,11 @@ func callPlaybackTool(ctx context.Context, c Client, rawArgs json.RawMessage) (s
 		if _, err := playbackexport.FormatForPath(path); err != nil {
 			return err.Error(), true
 		}
-		bundle, err := ec.PlaybackExport(ctx, args.Sandbox, !args.NoOutput)
+		bundle, err := ec.PlaybackExport(ctx, args.Sandbox, !args.NoContent)
 		if err != nil {
 			return err.Error(), true
 		}
-		size, err := playbackexport.WriteFile(path, bundle)
+		size, err := playbackexport.WriteFile(path, bundle, false)
 		if err != nil {
 			return err.Error(), true
 		}
