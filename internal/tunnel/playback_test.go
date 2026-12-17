@@ -26,6 +26,8 @@ func TestPlaybackClientRequests(t *testing.T) {
 		switch {
 		case strings.HasSuffix(r.URL.Path, "/playback/diff"):
 			_ = json.NewEncoder(w).Encode(protocol.PlaybackDiffResponse{Checkpoint: q.Get("checkpoint"), Diff: "+x\n"})
+		case strings.HasSuffix(r.URL.Path, "/old/playback/export"):
+			http.NotFound(w, r)
 		case strings.HasSuffix(r.URL.Path, "/playback/export"):
 			_ = json.NewEncoder(w).Encode(protocol.PlaybackExport{Format: protocol.PlaybackExportFormat, Version: 1, Playback: protocol.PlaybackResponse{Name: "alpha"}, Redacted: 2})
 		case strings.HasSuffix(r.URL.Path, "/playback/blame"):
@@ -77,6 +79,9 @@ func TestPlaybackClientRequests(t *testing.T) {
 	if _, err := c.PlaybackExport(ctx, "alpha", false); err != nil {
 		t.Fatalf("export without content: %v", err)
 	}
+	if _, err := c.PlaybackExport(ctx, "old", true); err == nil || err.Error() != "this server is too old to export a Playback: update the server and try again" {
+		t.Fatalf("export from a server without the route: %v", err)
+	}
 
 	mu.Lock()
 	defer mu.Unlock()
@@ -89,6 +94,7 @@ func TestPlaybackClientRequests(t *testing.T) {
 		"GET /v1/sandboxes/alpha/playback/blame?path=gone.txt",
 		"GET /v1/sandboxes/alpha/playback/export?",
 		"GET /v1/sandboxes/alpha/playback/export?content=false",
+		"GET /v1/sandboxes/old/playback/export?",
 	}
 	if strings.Join(seen, "\n") != strings.Join(want, "\n") {
 		t.Fatalf("requests:\n%s\nwant:\n%s", strings.Join(seen, "\n"), strings.Join(want, "\n"))

@@ -2,9 +2,11 @@ package tunnel
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 
 	"github.com/PRLabsInc/yass/internal/protocol"
 )
@@ -62,6 +64,9 @@ func (c *Client) PlaybackExport(ctx context.Context, idOrName string, content bo
 	}
 	var out protocol.PlaybackExport
 	if err := c.doJSON(ctx, http.MethodGet, path, nil, &out); err != nil {
+		if strings.Contains(err.Error(), "404 page not found") {
+			return nil, fmt.Errorf("this server is too old to export a Playback: update the server and try again")
+		}
 		return nil, err
 	}
 	return &out, nil
