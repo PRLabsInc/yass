@@ -102,7 +102,18 @@ def fact(v):
     return v or "", ""
 
 
-GTM = """  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PJW4D47G');</script>
+GTM = """  <script>(function(w,d){var c=null;try{c=localStorage.getItem('yass-consent')}catch(e){}w.yassTags=function(){if(w.yassTagsOn)return;w.yassTagsOn=true;(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(w,d,'script','dataLayer','GTM-PJW4D47G')};if(c==='yes')w.yassTags()})(window,document);</script>
+"""
+
+CONSENT = """<div class="consent" id="consent" role="region" aria-label="Cookie consent" hidden>
+  <p>This site uses Google Analytics cookies to count visits. They load only if you accept.</p>
+  <div class="consent-actions"><button class="button alt" type="button" data-consent="no">Decline</button><button class="button" type="button" data-consent="yes">Accept</button></div>
+</div>
+<script>(function(){var K='yass-consent',box=document.getElementById('consent'),c=null;try{c=localStorage.getItem(K)}catch(e){}
+function clear(){document.cookie.split(';').forEach(function(p){var n=p.split('=')[0].trim();if(n.indexOf('_ga')===0||n==='_gid'||n.indexOf('_gcl')===0){var h=location.hostname.split('.');for(var i=0;i<h.length-1;i++){document.cookie=n+'=; Max-Age=0; path=/; domain=.'+h.slice(i).join('.')}document.cookie=n+'=; Max-Age=0; path=/'}})}
+box.addEventListener('click',function(ev){var b=ev.target.closest('[data-consent]');if(!b)return;var v=b.getAttribute('data-consent');try{localStorage.setItem(K,v)}catch(e){}box.hidden=true;if(v==='yes'){window.yassTags()}else if(window.yassTagsOn){clear();location.reload()}});
+document.addEventListener('click',function(ev){if(ev.target.closest('[data-consent-open]')){ev.preventDefault();box.hidden=false;box.querySelector('[data-consent="yes"]').focus()}});
+if(!c&&!navigator.globalPrivacyControl)box.hidden=false})();</script>
 """
 
 
@@ -186,10 +197,11 @@ def foot():
       <a href="/compare">Compare</a>
       <a href="/#faq">FAQ</a>
       <a href="https://github.com/PRLabsInc/yass">GitHub</a>
+      <a href="#consent" data-consent-open>Cookies</a>
     </div>
   </div>
 </footer>
-<script>
+{CONSENT}<script>
   document.querySelectorAll('[data-copy-btn]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var code = btn.parentElement.querySelector('[data-copy]');
@@ -212,7 +224,7 @@ def foot():
 </script>
 </body>
 </html>
-"""
+""".replace("{CONSENT}", CONSENT)
 
 
 def cell(v, refs, label, ours=False):

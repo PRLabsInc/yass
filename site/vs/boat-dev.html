@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PJW4D47G');</script>
+  <script>(function(w,d){var c=null;try{c=localStorage.getItem('yass-consent')}catch(e){}w.yassTags=function(){if(w.yassTagsOn)return;w.yassTagsOn=true;(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(w,d,'script','dataLayer','GTM-PJW4D47G')};if(c==='yes')w.yassTags()})(window,document);</script>
   <title>yass vs boat.dev: agent VMs compared</title>
   <meta name="description" content="boat.dev rents persistent Ubuntu VMs in its European cloud; yass runs agent sandboxes on your own server. Compared side by side.">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
@@ -79,6 +79,13 @@
     .oss-bar button { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); width: 2rem; height: 2rem; border: 0; background: none; color: #fff; font-size: 1.25rem; line-height: 1; cursor: pointer; border-radius: 6px; }
     .oss-bar button:hover { background: rgba(255,255,255,0.16); }
     .oss-bar[hidden] { display: none; }
+    .consent { position: fixed; left: 1rem; bottom: 1rem; z-index: 60; max-width: 25rem; display: flex; flex-direction: column; gap: 0.85rem; padding: 1rem 1.1rem; background: var(--bg); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: 0 18px 40px -24px rgba(27, 26, 23, 0.45); font-size: 0.9rem; line-height: 1.45; color: var(--text-2); }
+    .consent[hidden] { display: none; }
+    .consent-actions { display: flex; gap: 0.6rem; justify-content: flex-end; }
+    .consent .button { padding: 0.5rem 1rem; font-size: 0.85rem; cursor: pointer; }
+    .consent .button.alt { background: transparent; color: var(--text); border: 1px solid var(--line-strong); }
+    .consent .button.alt:hover { border-color: var(--text); }
+    @media (max-width: 520px) { .consent { left: 0.75rem; right: 0.75rem; max-width: none; } .consent-actions .button { flex: 1; } }
     .site-header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .site-header .wrap { display: flex; align-items: center; gap: 1.75rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
     .brand { display: inline-flex; align-items: baseline; gap: 0.45rem; text-decoration: none; font-family: var(--display); font-size: 1.85rem; line-height: 1; }
@@ -546,9 +553,19 @@
       <a href="/compare">Compare</a>
       <a href="/#faq">FAQ</a>
       <a href="https://github.com/PRLabsInc/yass">GitHub</a>
+      <a href="#consent" data-consent-open>Cookies</a>
     </div>
   </div>
 </footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie consent" hidden>
+  <p>This site uses Google Analytics cookies to count visits. They load only if you accept.</p>
+  <div class="consent-actions"><button class="button alt" type="button" data-consent="no">Decline</button><button class="button" type="button" data-consent="yes">Accept</button></div>
+</div>
+<script>(function(){var K='yass-consent',box=document.getElementById('consent'),c=null;try{c=localStorage.getItem(K)}catch(e){}
+function clear(){document.cookie.split(';').forEach(function(p){var n=p.split('=')[0].trim();if(n.indexOf('_ga')===0||n==='_gid'||n.indexOf('_gcl')===0){var h=location.hostname.split('.');for(var i=0;i<h.length-1;i++){document.cookie=n+'=; Max-Age=0; path=/; domain=.'+h.slice(i).join('.')}document.cookie=n+'=; Max-Age=0; path=/'}})}
+box.addEventListener('click',function(ev){var b=ev.target.closest('[data-consent]');if(!b)return;var v=b.getAttribute('data-consent');try{localStorage.setItem(K,v)}catch(e){}box.hidden=true;if(v==='yes'){window.yassTags()}else if(window.yassTagsOn){clear();location.reload()}});
+document.addEventListener('click',function(ev){if(ev.target.closest('[data-consent-open]')){ev.preventDefault();box.hidden=false;box.querySelector('[data-consent="yes"]').focus()}});
+if(!c&&!navigator.globalPrivacyControl)box.hidden=false})();</script>
 <script>
   document.querySelectorAll('[data-copy-btn]').forEach(function (btn) {
     btn.addEventListener('click', function () {
