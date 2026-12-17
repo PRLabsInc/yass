@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -247,6 +248,7 @@ func scanKeyLines() []string {
 		"b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW",
 		"QyNTUxOQAAACD7Kq2Lm9Zp4Vt8Wn3Rb6Yc1Df5Hj0Gs2AeUix7Kq2Lm9ZpAAAAJh4Vt8Wn",
 		"3Rb6Yc1Df5Hj0Gs2AeUix7Kq2Lm9Zp4Vt8Wn3Rb6",
+		"Yc1Df5Hj0G",
 	}
 }
 
@@ -292,15 +294,15 @@ func TestPlaybackExportRedactsSecretsTheServerNeverStored(t *testing.T) {
 	if len(out.Diffs) != 2 || !strings.Contains(out.Diffs[0].Diff, "+DB_PASSWORD=[redacted: generic-api-key]") || !strings.Contains(out.Diffs[1].Diff, "[redacted: private-key]") {
 		t.Fatalf("diffs = %+v", out.Diffs)
 	}
-	if len(out.Blames) != 2 || out.Blames[0].Path != ".env" || out.Blames[0].Lines[0].Text != "DB_PASSWORD=[redacted: generic-api-key]" || out.Blames[1].Path != "id_key" || len(out.Blames[1].Lines) != 5 {
+	if len(out.Blames) != 2 || out.Blames[0].Path != ".env" || out.Blames[0].Lines[0].Text != "DB_PASSWORD=[redacted: generic-api-key]" || out.Blames[1].Path != "id_key" || len(out.Blames[1].Lines) != 6 {
 		t.Fatalf("files = %+v", out.Blames)
 	}
-	for i, line := range out.Blames[1].Lines[1:4] {
+	for i, line := range out.Blames[1].Lines {
 		if line.Text != "[redacted: private-key]" {
-			t.Fatalf("key line %d in the file view = %q", i+2, line.Text)
+			t.Fatalf("key line %d in the file view = %q", i+1, line.Text)
 		}
 	}
-	if out.Redacted != 12 || len(out.LeftOut) != 0 {
+	if out.Redacted != 15 || len(out.LeftOut) != 0 {
 		t.Fatalf("redacted = %d, left out = %v", out.Redacted, out.LeftOut)
 	}
 
@@ -313,21 +315,22 @@ func TestPlaybackExportRedactsSecretsTheServerNeverStored(t *testing.T) {
 func TestPlaybackExportLeavesOutWhatItCouldNotScan(t *testing.T) {
 	env, _ := newExportEnv(t)
 	scanRun(t, env)
-	env.srv.SetPlaybackScanTime(time.Nanosecond)
+	env.srv.SetPlaybackScanTime(-1)
 
 	out, raw := env.export(t, "leaky", "")
 	if strings.Contains(raw, scanPassword) || strings.Contains(raw, scanKeyLines()[0]) {
 		t.Fatalf("unscanned content reached the export:\n%s", raw)
 	}
-	for _, step := range out.Playback.Steps {
-		if step.Command != "[left out: could not be checked for secrets in time]" || step.Stdout != "" || step.Stderr != "" || !step.Truncated {
+	for i, step := range out.Playback.Steps {
+		hadOutput := i == 1 || i == 3
+		if step.Command != "[left out: could not be checked for secrets in time]" || step.Stdout != "" || step.Stderr != "" || step.Truncated != hadOutput {
 			t.Fatalf("step %d = %+v", step.Seq, step)
 		}
 	}
 	if len(out.Blames) != 0 || len(out.Diffs) != 2 || out.Diffs[0].Diff != "" || !out.Diffs[0].Truncated {
 		t.Fatalf("diffs and files = %+v / %+v", out.Diffs, out.Blames)
 	}
-	if len(out.LeftOut) != 1 || out.LeftOut[0] != "16 pieces of the record were left out because they could not be checked for secrets in time" {
+	if len(out.LeftOut) != 1 || out.LeftOut[0] != "11 pieces of the record were left out because they could not be checked for secrets in time" {
 		t.Fatalf("left out = %v", out.LeftOut)
 	}
 }
@@ -351,8 +354,8 @@ func TestPlaybackExportsCanRunAtTheSameTime(t *testing.T) {
 	}
 	wg.Wait()
 	for i, n := range counts {
-		if n != 12 {
-			t.Fatalf("export %d redacted %d values, want 12", i, n)
+		if n != 15 {
+			t.Fatalf("export %d redacted %d values, want 15", i, n)
 		}
 	}
 }
@@ -373,5 +376,58 @@ func TestPlaybackDiffIsScannedFileByFile(t *testing.T) {
 	}
 	if len(out.Diffs) != 1 || !strings.Contains(out.Diffs[0].Diff, "+"+strings.TrimSpace(sum)) || !strings.Contains(out.Diffs[0].Diff, "+API_TOKEN=[redacted: generic-api-key]") {
 		t.Fatalf("a checksum in go.sum must stay readable while the token next to it is redacted:\n%s", out.Diffs[0].Diff)
+	}
+}
+
+func TestPlaybackExportScanLimitDoesNotCountSandboxReads(t *testing.T) {
+	gitPath, gitErr := exec.LookPath("git")
+	shPath, shErr := exec.LookPath("sh")
+	if gitErr != nil || shErr != nil {
+		t.Skip("needs git and sh on this machine")
+	}
+	root := t.TempDir()
+	work := filepath.Join(root, "work")
+	if err := os.MkdirAll(work, 0o755); err != nil {
+		t.Fatalf("mkdir: %v", err)
+	}
+	var mu sync.Mutex
+	var slow atomic.Bool
+	var reads atomic.Int32
+	mb := &runtime.MockBackend{ExecFunc: func(ctx context.Context, id string, req protocol.ExecRequest) (*protocol.ExecResponse, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		if slow.Load() {
+			reads.Add(1)
+			time.Sleep(300 * time.Millisecond)
+		}
+		cmd := exec.CommandContext(ctx, shPath, "-c", req.Command)
+		cmd.Dir = work
+		cmd.Env = []string{"PATH=" + filepath.Dir(gitPath) + string(os.PathListSeparator) + os.Getenv("PATH"), "HOME=" + root, "LC_ALL=C"}
+		var stdout, stderr bytes.Buffer
+		cmd.Stdout = &stdout
+		cmd.Stderr = &stderr
+		code := 0
+		if err := cmd.Run(); err != nil {
+			var exitErr *exec.ExitError
+			if !errors.As(err, &exitErr) {
+				return nil, err
+			}
+			code = exitErr.ExitCode()
+		}
+		return &protocol.ExecResponse{ExitCode: code, Stdout: stdout.String(), Stderr: stderr.String()}, nil
+	}}
+	env := newPlaybackEnv(t, mb)
+	env.srv.SetPlaybackPaths(filepath.Join(root, "state", "playback.git"), work)
+	env.srv.SetPlaybackTicker(func() (<-chan time.Time, func()) { return nil, func() {} })
+	scanRun(t, env)
+	env.srv.SetPlaybackScanTime(time.Second)
+	slow.Store(true)
+
+	out, raw := env.export(t, "leaky", "")
+	if n := reads.Load(); n < 4 {
+		t.Fatalf("the export made %d sandbox reads, so the reads did not outlast the scan limit", n)
+	}
+	if len(out.LeftOut) != 0 || len(out.Diffs) != 2 || len(out.Blames) != 2 || out.Redacted != 15 || strings.Contains(raw, scanPassword) {
+		t.Fatalf("slow sandbox reads must not use up the scan limit: left out %v, %d diffs, %d files, redacted %d", out.LeftOut, len(out.Diffs), len(out.Blames), out.Redacted)
 	}
 }

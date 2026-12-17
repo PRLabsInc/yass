@@ -76,6 +76,7 @@ func (s *Server) playbackSub(r *http.Request, h http.HandlerFunc, query url.Valu
 
 type playbackRedactor struct {
 	ctx     context.Context
+	left    time.Duration
 	pairs   []string
 	found   map[string]string
 	count   int
@@ -99,19 +100,42 @@ func (p *playbackRedactor) stored(text string) string {
 	return text
 }
 
-func (p *playbackRedactor) apply(text, path string) (string, bool) {
-	text = p.stored(text)
-	findings, ok := secretscan.Scan(p.ctx, text, path)
+func (p *playbackRedactor) scan(text, path string) ([]secretscan.Finding, bool) {
+	if strings.TrimSpace(text) == "" {
+		return nil, true
+	}
+	if p.left <= 0 {
+		p.skipped++
+		return nil, false
+	}
+	ctx, cancel := context.WithTimeout(p.ctx, p.left)
+	defer cancel()
+	start := time.Now()
+	findings, ok := secretscan.Scan(ctx, text, path)
+	p.left -= time.Since(start)
 	if !ok {
 		p.skipped++
+		return nil, false
+	}
+	for _, f := range findings {
+		for _, value := range f.Values {
+			if _, seen := p.found[value]; !seen {
+				p.found[value] = "[redacted: " + f.Rule + "]"
+			}
+		}
+	}
+	return findings, true
+}
+
+func (p *playbackRedactor) apply(text, path string) (string, bool) {
+	text = p.stored(text)
+	findings, ok := p.scan(text, path)
+	if !ok {
 		return "", false
 	}
 	for _, f := range findings {
 		mark := "[redacted: " + f.Rule + "]"
 		for _, value := range f.Values {
-			if _, seen := p.found[value]; !seen {
-				p.found[value] = mark
-			}
 			if n := strings.Count(text, value); n > 0 {
 				p.count += n
 				text = strings.ReplaceAll(text, value, mark)
@@ -185,21 +209,59 @@ func (p *playbackRedactor) diff(diff string) (string, bool) {
 
 func (p *playbackRedactor) lines(path string, lines []protocol.PlaybackBlameLine) bool {
 	texts := make([]string, len(lines))
+	starts := make([]int, len(lines))
+	offset := 0
 	for i := range lines {
 		lines[i].Text = p.stored(lines[i].Text)
 		texts[i] = lines[i].Text
+		starts[i] = offset
+		offset += len(texts[i]) + 1
 	}
-	findings, ok := secretscan.Scan(p.ctx, strings.Join(texts, "\n"), path)
+	joined := strings.Join(texts, "\n")
+	findings, ok := p.scan(joined, path)
 	if !ok {
-		p.skipped++
 		return false
+	}
+	type span struct {
+		from, to int
+		mark     string
+	}
+	var spans []span
+	for _, f := range findings {
+		mark := "[redacted: " + f.Rule + "]"
+		value := f.Values[0]
+		if !strings.Contains(value, "\n") {
+			continue
+		}
+		for at := 0; ; {
+			i := strings.Index(joined[at:], value)
+			if i < 0 {
+				break
+			}
+			spans = append(spans, span{at + i, at + i + len(value), mark})
+			at += i + len(value)
+		}
+	}
+	sort.Slice(spans, func(i, j int) bool { return spans[i].from > spans[j].from })
+	for _, sp := range spans {
+		for i := len(lines) - 1; i >= 0; i-- {
+			end := starts[i] + len(texts[i])
+			if sp.to <= starts[i] || sp.from >= end {
+				continue
+			}
+			from := max(sp.from, starts[i]) - starts[i]
+			to := min(sp.to, end) - starts[i]
+			if to > len(lines[i].Text) || from > to {
+				lines[i].Text = sp.mark
+			} else {
+				lines[i].Text = lines[i].Text[:from] + sp.mark + lines[i].Text[to:]
+			}
+			p.count++
+		}
 	}
 	for _, f := range findings {
 		mark := "[redacted: " + f.Rule + "]"
 		for _, value := range f.Values {
-			if _, seen := p.found[value]; !seen {
-				p.found[value] = mark
-			}
 			if strings.Contains(value, "\n") {
 				continue
 			}
@@ -315,9 +377,8 @@ func (s *Server) handlePlaybackExport(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, protocol.ErrorResponse{Error: "could not read stored secrets to redact them, so nothing was exported: " + err.Error()})
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), s.playback.scanTime())
-	defer cancel()
-	red.ctx = ctx
+	red.ctx = r.Context()
+	red.left = s.playback.scanTime()
 	for i := range out.Playback.Steps {
 		step := &out.Playback.Steps[i]
 		var ok bool
@@ -482,7 +543,7 @@ func playbackShortID(id string) string {
 func (p *playbackRecorder) scanTime() time.Duration {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.scanBudget > 0 {
+	if p.scanBudget != 0 {
 		return p.scanBudget
 	}
 	return playbackScanTime

@@ -105,9 +105,9 @@ Before a record leaves the server, yass replaces secrets with a mark, in two pas
 
 First, the values the server stores: every secret added with `yass secrets`, the model provider keys the server holds, and sandbox tokens. These become marks such as `[redacted: PAYMENTS_KEY]`.
 
-Second, a secret scanner, [gitleaks](https://github.com/gitleaks/gitleaks) with its default rules, reads every command, every output, every diff and every file. What it takes for a key, token or password becomes a mark that names the rule, such as `[redacted: github-pat]` or `[redacted: private-key]`. A value found in one place is then replaced everywhere else it appears in the record.
+Second, a secret scanner, [gitleaks](https://github.com/gitleaks/gitleaks) with its default rules, reads every command, every output, every diff and every file, except files that gitleaks itself leaves alone by name, such as `go.sum` and package lock files, where checksums would otherwise be marked. What it takes for a key, token or password becomes a mark that names the rule, such as `[redacted: github-pat]` or `[redacted: private-key]`. A value found in one place is then replaced everywhere else it appears in the record.
 
-Both passes run before any size limit is applied. If the scan of a piece does not finish within the time the server allows (20 seconds for a whole export), that piece is left out and `left_out` says how many were.
+Both passes run before any size limit is applied. If scanning takes longer than the server allows (20 seconds of scan time for a whole export), the pieces not yet scanned are left out and `left_out` says how many were.
 
 A scanner works from patterns and misses things. Known gaps: a password inside a URL such as `postgres://user:password@host`, and a short or low-randomness password with no label next to it. It also sometimes marks a harmless value, such as a checksum outside a lockfile. Read a record before you share it, or export with `--no-content` (`no_content` in MCP, `content=false` in the API and SDKs) to leave out output, diffs and file contents.
 
