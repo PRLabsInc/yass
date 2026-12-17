@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/PRLabsInc/yass/internal/protocol"
 	"github.com/PRLabsInc/yass/internal/version"
@@ -218,7 +219,7 @@ func (s *Server) playbackExportContent(r *http.Request, out *protocol.PlaybackEx
 			out.Diffs = append(out.Diffs, diff)
 		}
 	}
-	files := 0
+	files, binary := 0, 0
 	for _, f := range out.Playback.Files {
 		if f.Status == protocol.PlaybackFileDeleted {
 			continue
@@ -230,6 +231,10 @@ func (s *Server) playbackExportContent(r *http.Request, out *protocol.PlaybackEx
 		var blame protocol.PlaybackBlameResponse
 		status, _ := s.playbackSub(r, s.handlePlaybackBlame, url.Values{"path": {f.Path}}, &blame)
 		if status != http.StatusOK {
+			continue
+		}
+		if playbackLooksBinary(blame.Lines) {
+			binary++
 			continue
 		}
 		size := 0
@@ -246,9 +251,23 @@ func (s *Server) playbackExportContent(r *http.Request, out *protocol.PlaybackEx
 		files++
 		out.Blames = append(out.Blames, blame)
 	}
+	if binary == 1 {
+		out.LeftOut = append(out.LeftOut, "contents of 1 file that is not text were left out")
+	} else if binary > 1 {
+		out.LeftOut = append(out.LeftOut, fmt.Sprintf("contents of %d files that are not text were left out", binary))
+	}
 	if cut {
 		out.LeftOut = append(out.LeftOut, fmt.Sprintf("some diffs or file contents were left out: an export holds at most %d MB and %d files", protocol.PlaybackExportMaxBytes/(1024*1024), protocol.PlaybackExportMaxFiles))
 	}
+}
+
+func playbackLooksBinary(lines []protocol.PlaybackBlameLine) bool {
+	for _, line := range lines {
+		if strings.ContainsRune(line.Text, 0) || !utf8.ValidString(line.Text) {
+			return true
+		}
+	}
+	return false
 }
 
 func playbackShortID(id string) string {

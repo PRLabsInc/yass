@@ -93,7 +93,7 @@ Each entry has `checkpoint`, `parent` (the state it is compared with), `step`, `
 
 ## blames
 
-Each entry has `path`, `checkpoint` (the state the file was read at, which is the last one), `truncated`, and `lines`. A line has `line` (its number), `text`, `checkpoint`, `step` and `kind`, with the same meaning of `kind` as above. A line with kind `baseline` was there before recording began. A file is cut at 5000 lines.
+Each entry has `path`, `checkpoint` (the state the file was read at, which is the last one), `truncated`, and `lines`. A line has `line` (its number), `text`, `checkpoint`, `step` and `kind`, with the same meaning of `kind` as above. A line with kind `baseline` was there before recording began. A file is cut at 5000 lines. Files that are not text are counted in `left_out` and have no entry here.
 
 ## Limits
 

@@ -89,7 +89,7 @@ func TestPlaybackExportHoldsTheWholeRunAndRedactsKnownSecrets(t *testing.T) {
 	commands := []string{
 		`printf 'total = 0\n' > cart.py`,
 		`printf 'key = "` + exportSecret + `"\n# ` + exportPayload + `\n' >> cart.py && echo "using ` + exportSecret + ` and ` + exportToken + `" && echo '` + exportPayload + `'`,
-		`echo "AssertionError: ` + exportSecret + `" >&2; exit 3`,
+		`printf '\000\001\377compiled\n' > cart.pyc; echo "AssertionError: ` + exportSecret + `" >&2; exit 3`,
 	}
 	for _, command := range commands {
 		if status, body := env.exec(t, "checkout", protocol.ExecRequest{Command: command}); status != http.StatusOK {
@@ -117,7 +117,7 @@ func TestPlaybackExportHoldsTheWholeRunAndRedactsKnownSecrets(t *testing.T) {
 	if third.Status != protocol.PlaybackStatusFailed || third.ExitCode != 3 || third.Stderr != "AssertionError: [redacted: PAYMENTS_KEY]\n" {
 		t.Fatalf("step 3 = %+v", third)
 	}
-	if len(out.Diffs) != 2 || out.Diffs[0].Step != 1 || out.Diffs[1].Step != 2 || out.Diffs[1].Checkpoint != second.Checkpoints[0].ID {
+	if len(out.Diffs) != 3 || out.Diffs[0].Step != 1 || out.Diffs[1].Step != 2 || out.Diffs[2].Step != 3 || strings.Contains(out.Diffs[2].Diff, "compiled") || out.Diffs[1].Checkpoint != second.Checkpoints[0].ID {
 		t.Fatalf("diffs = %+v", out.Diffs)
 	}
 	if !strings.Contains(out.Diffs[1].Diff, `+key = "[redacted: PAYMENTS_KEY]"`) || !strings.Contains(out.Diffs[1].Diff, "+# "+exportPayload) {
@@ -130,7 +130,7 @@ func TestPlaybackExportHoldsTheWholeRunAndRedactsKnownSecrets(t *testing.T) {
 	if lines[0].Step != 1 || lines[0].Text != "total = 0" || lines[1].Step != 2 || lines[1].Text != `key = "[redacted: PAYMENTS_KEY]"` {
 		t.Fatalf("blame lines = %+v", lines)
 	}
-	if len(out.LeftOut) != 0 {
+	if len(out.LeftOut) != 1 || out.LeftOut[0] != "contents of 1 file that is not text were left out" {
 		t.Fatalf("left out = %v", out.LeftOut)
 	}
 
