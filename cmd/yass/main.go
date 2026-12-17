@@ -180,6 +180,7 @@ Usage:
   yass browser <id|name> <tool> ...     Drive the sandbox's Chromium by element: snapshot, click, type, console_messages (yass browser tools)
   yass pool [set --browser N]           Keep N browser sandboxes pre-started so yass new --browser returns at once
   yass playback <id|name> [--step N]    Step back through what ran in a sandbox: commands, output, and which step wrote which line (--diff, --blame)
+  yass playback <id|name> --export <file>  Write the whole run to one file to share: .html, .md or .json (--no-output leaves out output and diffs)
   yass bench start [--n 10]             Benchmark sandbox start latency (median, p90, p99)
   yass events [--sandbox id] [--replay N] Stream live sandbox & proxy events (SSE)
   yass mcp                              Start stdio MCP server (for Cursor, Claude Desktop, Claude Code)

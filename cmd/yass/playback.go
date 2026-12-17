@@ -33,9 +33,14 @@ func cmdPlayback(ctx context.Context, args []string) error {
 	}
 	name := fs.Arg(0)
 	if *export != "" {
+		if *step > 0 || *diff != "" || *blame != "" || *asJSON {
+			return fmt.Errorf("--export writes the whole run: use it without --step, --diff, --blame or --json")
+		}
 		if _, err := playbackexport.FormatForPath(*export); err != nil {
 			return err
 		}
+	} else if *noOutput {
+		return fmt.Errorf("--no-output only applies to --export")
 	}
 
 	tc, _, err := connectActive()
