@@ -18,7 +18,6 @@ import (
 	"regexp"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/PRLabsInc/yass/internal/config"
@@ -609,7 +608,7 @@ func (c *Client) InteractiveShell(ctx context.Context, sandboxID string) error {
 		}
 
 		sigCh := make(chan os.Signal, 1)
-		signal.Notify(sigCh, syscall.SIGWINCH)
+		notifyResize(sigCh)
 		stopResize := watchSignals(sigCh, func() {
 			if nw, nh, err := term.GetSize(fd); err == nil && nw > 0 && nh > 0 {
 				_ = sess.WindowChange(nh, nw)

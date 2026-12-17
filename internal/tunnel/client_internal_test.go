@@ -17,7 +17,6 @@ import (
 	"reflect"
 	"slices"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
@@ -104,9 +103,9 @@ func TestWatchSignalsStopJoinsGoroutine(t *testing.T) {
 	exited := make(chan struct{})
 	stop := watchSignals(sigCh, func() { handled <- struct{}{} })
 
-	sigCh <- syscall.SIGWINCH
+	sigCh <- os.Interrupt
 	<-handled
-	sigCh <- syscall.SIGWINCH
+	sigCh <- os.Interrupt
 	<-handled
 
 	go func() {
@@ -116,7 +115,7 @@ func TestWatchSignalsStopJoinsGoroutine(t *testing.T) {
 	<-exited
 
 	select {
-	case sigCh <- syscall.SIGWINCH:
+	case sigCh <- os.Interrupt:
 		t.Fatalf("a signal was received after stop returned: the goroutine is still running")
 	default:
 	}

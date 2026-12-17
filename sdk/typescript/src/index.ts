@@ -143,13 +143,13 @@ export class YassClient {
     if (archive !== undefined) headers["Content-Type"] = "application/gzip";
     if (this.token) headers["Authorization"] = `Bearer ${this.token}`;
     const url = `${this.baseUrl}/v1/sandboxes/${encodeURIComponent(sandbox)}/files?path=${encodeURIComponent(path)}`;
-    const res = await fetch(url, { method, headers, body: archive });
+    const res = await fetch(url, { method, headers, body: archive as RequestInit["body"] });
     if (!res.ok) throw new Error(`yass (${res.status}): ${await res.text()}`);
     return res;
   }
 
   async copyIn(sandbox: string, dir: string, archive: Uint8Array): Promise<{ path: string; bytes: number }> {
-    return (await this.files("PUT", sandbox, dir, archive)).json();
+    return (await (await this.files("PUT", sandbox, dir, archive)).json()) as { path: string; bytes: number };
   }
 
   async copyOut(sandbox: string, path: string): Promise<Uint8Array> {
