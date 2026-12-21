@@ -127,11 +127,12 @@ type ExecResponse struct {
 
 // Snapshot represents a saved CoW point-in-time state of a sandbox.
 type Snapshot struct {
-	ID         string    `json:"id"`
-	SandboxID  string    `json:"sandbox_id"`
-	Name       string    `json:"name"`
-	StorageRef string    `json:"storage_ref"`
-	CreatedAt  time.Time `json:"created_at"`
+	ID            string    `json:"id"`
+	SandboxID     string    `json:"sandbox_id"`
+	Name          string    `json:"name"`
+	StorageRef    string    `json:"storage_ref"`
+	NetworkPolicy string    `json:"network_policy,omitempty"`
+	CreatedAt     time.Time `json:"created_at"`
 }
 
 // CreateSnapshotRequest is the payload for POST /v1/sandboxes/{id}/snapshots.

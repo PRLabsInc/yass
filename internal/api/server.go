@@ -246,6 +246,12 @@ func (s *Server) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	netPolicy, err := protocol.ParseNetworkPolicy(req.NetworkPolicy)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, protocol.ErrorResponse{Error: err.Error()})
+		return
+	}
+
 	image := req.Image
 	if req.From != "" {
 		snap, err := s.store.GetSnapshot(r.Context(), req.From)
@@ -258,6 +264,9 @@ func (s *Server) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		image = snap.StorageRef
+		if netPolicy == "" {
+			netPolicy = protocol.InheritNetworkPolicy(snap.NetworkPolicy)
+		}
 	}
 	warmBrowser := false
 	if req.Browser && req.From == "" && (image == "" || image == "ubuntu:24.04") {
@@ -288,9 +297,8 @@ func (s *Server) handleCreateSandbox(w http.ResponseWriter, r *http.Request) {
 		memMB = 2048
 	}
 
-	netPolicy := req.NetworkPolicy
 	if netPolicy == "" {
-		netPolicy = "allow"
+		netPolicy = protocol.NetworkAllow
 	}
 
 	if warmBrowser && vcpus == poolVCPUs && memMB == poolMemoryMB && netPolicy == "allow" {
@@ -647,11 +655,12 @@ func (s *Server) handleCreateSnapshot(w http.ResponseWriter, r *http.Request) {
 	}
 
 	snap := &protocol.Snapshot{
-		ID:         snapID,
-		SandboxID:  sb.ID,
-		Name:       snapName,
-		StorageRef: imageRef,
-		CreatedAt:  time.Now().UTC(),
+		ID:            snapID,
+		SandboxID:     sb.ID,
+		Name:          snapName,
+		StorageRef:    imageRef,
+		NetworkPolicy: protocol.InheritNetworkPolicy(sb.NetworkPolicy),
+		CreatedAt:     time.Now().UTC(),
 	}
 	if err := s.store.CreateSnapshot(r.Context(), snap); err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
@@ -706,6 +715,12 @@ func (s *Server) handleFork(w http.ResponseWriter, r *http.Request) {
 	var req protocol.ForkSandboxRequest
 	_ = json.NewDecoder(r.Body).Decode(&req)
 
+	asked, err := protocol.ParseNetworkPolicy(req.NetworkPolicy)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, protocol.ErrorResponse{Error: err.Error()})
+		return
+	}
+
 	var imageRef string
 	var netPolicy string
 	var browser bool
@@ -714,8 +729,9 @@ func (s *Server) handleFork(w http.ResponseWriter, r *http.Request) {
 	// Allow forking from either a live/stopped sandbox OR a saved snapshot!
 	if snap, err := s.store.GetSnapshot(r.Context(), sourceIDOrName); err == nil {
 		imageRef = snap.StorageRef
+		netPolicy = snap.NetworkPolicy
 		if src, err := s.store.GetSandbox(r.Context(), snap.SandboxID); err == nil {
-			netPolicy, browser = src.NetworkPolicy, src.Browser
+			browser = src.Browser
 		}
 	} else {
 		sb, err := s.store.GetSandbox(r.Context(), sourceIDOrName)
@@ -747,13 +763,9 @@ func (s *Server) handleFork(w http.ResponseWriter, r *http.Request) {
 	if memMB <= 0 {
 		memMB = 2048
 	}
-	switch strings.TrimSpace(req.NetworkPolicy) {
-	case "":
-	case "allow", "deny":
-		netPolicy = strings.TrimSpace(req.NetworkPolicy)
-	default:
-		writeJSON(w, http.StatusBadRequest, protocol.ErrorResponse{Error: "network_policy must be allow or deny"})
-		return
+	netPolicy = protocol.InheritNetworkPolicy(netPolicy)
+	if asked != "" {
+		netPolicy = asked
 	}
 	name := strings.TrimSpace(req.Name)
 	if name == "" {

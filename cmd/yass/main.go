@@ -572,7 +572,7 @@ func cmdNew(ctx context.Context, args []string) error {
 		from        = fs.String("from", "", "create from a saved snapshot name")
 		vcpus       = fs.Int("vcpus", 2, "number of vCPUs")
 		mem         = fs.Int("memory", 2048, "memory in MB")
-		network     = fs.String("network", "allow", "egress network policy: allow or deny")
+		network     = fs.String("network", "", "internet access: allow or deny (default: allow, or what the --from snapshot had)")
 		browser     = fs.Bool("browser", false, "include Playwright Chromium, CDP :9222, Xvfb + noVNC :6080, and computer-use tools")
 		idleTimeout = fs.Int("idle-timeout", 0, "auto-pause after N seconds of inactivity (0 disables)")
 	)
@@ -580,6 +580,9 @@ func cmdNew(ctx context.Context, args []string) error {
 		return err
 	}
 	name := fs.Arg(0)
+	if _, err := protocol.ParseNetworkPolicy(*network); err != nil {
+		return fmt.Errorf("--network must be allow or deny, not %q", *network)
+	}
 
 	tc, _, err := connectActive()
 	if err != nil {
@@ -642,7 +645,7 @@ func cmdNew(ctx context.Context, args []string) error {
 			}
 		}
 	}
-	fmt.Printf("✓ Created sandbox %s (%s) [%s, %d vCPU / %d MB, image=%s]\n", sb.ID, sb.Name, sb.Runtime, sb.VCPUs, sb.MemoryMB, sb.Image)
+	fmt.Printf("✓ Created sandbox %s (%s) [%s, %d vCPU / %d MB, network=%s, image=%s]\n", sb.ID, sb.Name, sb.Runtime, sb.VCPUs, sb.MemoryMB, protocol.InheritNetworkPolicy(sb.NetworkPolicy), sb.Image)
 	return nil
 }
 
@@ -854,7 +857,7 @@ func cmdFork(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("✓ Forked %s -> %s (%s)\n", source, sb.ID, sb.Name)
+	fmt.Printf("✓ Forked %s -> %s (%s) [network=%s]\n", source, sb.ID, sb.Name, protocol.InheritNetworkPolicy(sb.NetworkPolicy))
 	return nil
 }
 

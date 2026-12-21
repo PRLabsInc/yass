@@ -29,7 +29,7 @@ There is no yass cloud and no account. You pay your server host and your model p
 | :--- | :--- |
 | **One sandbox per agent** | A separate Linux machine under gVisor, with its own files, processes and network |
 | **Keys stay on the server** | A sandbox gets a scoped token that only works through a proxy on the server. The real key never enters it |
-| **Internet is your call** | `--network deny` starts a sandbox with no route out that can still reach its model through the proxy |
+| **Internet is your call** | `--network deny` starts a sandbox with no route out that can still reach its model through the proxy. Its snapshots and forks keep that setting |
 | **Snapshot once, fork many** | Install your tools once, save a snapshot, and start any number of copies from it |
 | **A browser the agent can drive** | `--browser` adds Chromium, element-level browser tools and a desktop you can watch live |
 | **Files in and out** | `yass cp` copies a file or a whole project into a sandbox and brings results back |

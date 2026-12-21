@@ -101,7 +101,7 @@ paths:
                 from: { type: string }
                 vcpus: { type: integer }
                 memory_mb: { type: integer }
-                network_policy: { type: string, enum: [allow, deny] }
+                network_policy: { type: string, enum: [allow, deny], description: "Internet access. Default: allow, or what the from snapshot had. Any other value is rejected with 400" }
                 browser: { type: boolean }
                 idle_timeout_sec: { type: integer }
       responses:

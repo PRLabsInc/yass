@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -245,7 +246,13 @@ func callTool(ctx context.Context, c Client, name string, rawArgs json.RawMessag
 
 	case "yass_new":
 		var args protocol.CreateSandboxRequest
-		_ = json.Unmarshal(rawArgs, &args)
+		if len(rawArgs) > 0 {
+			dec := json.NewDecoder(bytes.NewReader(rawArgs))
+			dec.DisallowUnknownFields()
+			if err := dec.Decode(&args); err != nil {
+				return "invalid yass_new arguments: " + err.Error(), true
+			}
+		}
 		sb, err := c.CreateSandbox(ctx, args)
 		if err != nil {
 			return err.Error(), true
@@ -604,7 +611,7 @@ func coreToolDefinitions() []map[string]any {
 					"from":           map[string]string{"type": "string", "description": "Optional saved snapshot name (e.g. claude-ready or yass-browser)"},
 					"image":          map[string]string{"type": "string", "description": "Base image (default: the claude-ready snapshot from yass setup when it exists, else ubuntu:24.04)"},
 					"browser":        map[string]string{"type": "boolean", "description": "Start with Playwright Chromium, CDP :9222, Xvfb + noVNC :6080, and computer-use tools"},
-					"network_policy": map[string]any{"type": "string", "enum": []string{"allow", "deny"}, "description": "allow (default) gives the sandbox internet access; deny cuts it off from the internet while it still reaches its model through the yass proxy"},
+					"network_policy": map[string]any{"type": "string", "enum": []string{"allow", "deny"}, "description": "allow gives the sandbox internet access; deny cuts it off from the internet while it still reaches its model through the yass proxy. Default: allow, or what the from snapshot had"},
 				},
 			},
 		},

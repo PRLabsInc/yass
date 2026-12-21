@@ -3,10 +3,12 @@ package tunnel_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/PRLabsInc/yass/internal/config"
@@ -137,5 +139,29 @@ func TestClientEscapesPathSegments(t *testing.T) {
 	mu.Unlock()
 	if want := "/v1/sandboxes/" + esc + "/browser/tools/" + tools[0].Name; got != want {
 		t.Fatalf("BrowserTool requested %q, want %q", got, want)
+	}
+}
+
+func TestClientRefusesUnknownNetworkSetting(t *testing.T) {
+	var calls atomic.Int32
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer ts.Close()
+	c, err := tunnel.Connect(config.ServerConfig{Name: "local", Host: "127.0.0.1", DaemonPort: ts.Listener.Addr().(*net.TCPAddr).Port, Provider: "local"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	before := calls.Load()
+	if _, err := c.CreateSandbox(t.Context(), protocol.CreateSandboxRequest{Name: "a", NetworkPolicy: "denied"}); !errors.Is(err, protocol.ErrNetworkPolicy) {
+		t.Fatalf("create: %v", err)
+	}
+	if _, err := c.ForkSandbox(t.Context(), "a", protocol.ForkSandboxRequest{NetworkPolicy: "denied"}); !errors.Is(err, protocol.ErrNetworkPolicy) {
+		t.Fatalf("fork: %v", err)
+	}
+	if n := calls.Load() - before; n != 0 {
+		t.Fatalf("%d requests reached the server", n)
 	}
 }

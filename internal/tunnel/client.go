@@ -163,6 +163,9 @@ func (c *Client) ListSandboxes(ctx context.Context) ([]protocol.Sandbox, error) 
 }
 
 func (c *Client) CreateSandbox(ctx context.Context, req protocol.CreateSandboxRequest) (*protocol.Sandbox, error) {
+	if _, err := protocol.ParseNetworkPolicy(req.NetworkPolicy); err != nil {
+		return nil, err
+	}
 	var out protocol.Sandbox
 	if err := c.doJSON(ctx, http.MethodPost, "/v1/sandboxes", req, &out); err != nil {
 		return nil, err
@@ -244,6 +247,9 @@ func (c *Client) DeleteSnapshot(ctx context.Context, idOrName string) (string, e
 }
 
 func (c *Client) ForkSandbox(ctx context.Context, source string, req protocol.ForkSandboxRequest) (*protocol.Sandbox, error) {
+	if _, err := protocol.ParseNetworkPolicy(req.NetworkPolicy); err != nil {
+		return nil, err
+	}
 	var out protocol.Sandbox
 	if err := c.doJSON(ctx, http.MethodPost, "/v1/sandboxes/"+url.PathEscape(source)+"/fork", req, &out); err != nil {
 		return nil, err

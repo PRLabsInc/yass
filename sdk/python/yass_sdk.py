@@ -72,7 +72,7 @@ class YassClient:
         from_snapshot: str = "",
         vcpus: int = 2,
         memory_mb: int = 2048,
-        network_policy: str = "allow",
+        network_policy: str = "",
         browser: bool = False,
         idle_timeout_sec: int = 0,
     ) -> dict[str, Any]:

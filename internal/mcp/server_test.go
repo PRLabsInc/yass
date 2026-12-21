@@ -24,6 +24,7 @@ type browserCall struct {
 type fakeClient struct {
 	browserCalls []browserCall
 	poolSize     int
+	created      []protocol.CreateSandboxRequest
 	copiedTo     string
 	copiedBytes  int
 	copyOut      []byte
@@ -49,6 +50,7 @@ func (f *fakeClient) ListSandboxes(ctx context.Context) ([]protocol.Sandbox, err
 	return []protocol.Sandbox{{ID: "yx_1", Name: "alpha", Status: "running"}}, nil
 }
 func (f *fakeClient) CreateSandbox(ctx context.Context, req protocol.CreateSandboxRequest) (*protocol.Sandbox, error) {
+	f.created = append(f.created, req)
 	return &protocol.Sandbox{ID: "yx_2", Name: req.Name, Status: "running"}, nil
 }
 func (f *fakeClient) Exec(ctx context.Context, idOrName string, req protocol.ExecRequest) (*protocol.ExecResponse, error) {
@@ -347,5 +349,24 @@ func TestMCPCopyTool(t *testing.T) {
 	}
 	if !bad.Result.IsError {
 		t.Fatalf("a call without dst was accepted: %+v", bad.Result)
+	}
+}
+
+func TestMCPNewRefusesUnknownArguments(t *testing.T) {
+	in := strings.Join([]string{
+		`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"yass_new","arguments":{"name":"a","network":"deny"}}}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"yass_new","arguments":{"name":"b","network_policy":"deny"}}}`,
+		`{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"yass_new"}}`,
+	}, "\n") + "\n"
+	fc := &fakeClient{}
+	var out bytes.Buffer
+	if err := mcp.ServeStdio(context.Background(), fc, strings.NewReader(in), &out); err != nil {
+		t.Fatal(err)
+	}
+	if len(fc.created) != 2 || fc.created[0].Name != "b" || fc.created[0].NetworkPolicy != "deny" {
+		t.Fatalf("created %+v", fc.created)
+	}
+	if !strings.Contains(out.String(), "invalid yass_new arguments") {
+		t.Fatalf("no plain message for the wrong name: %s", out.String())
 	}
 }

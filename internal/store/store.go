@@ -236,6 +236,16 @@ CREATE TABLE IF NOT EXISTS secrets (
 			`)
 		}
 	}
+	return s.migrateSnapshotNetworkPolicy()
+}
+
+func (s *Store) migrateSnapshotNetworkPolicy() error {
+	_, _ = s.db.Exec(`ALTER TABLE snapshots ADD COLUMN network_policy TEXT NOT NULL DEFAULT ''`)
+	if _, err := s.db.Exec(`
+		UPDATE snapshots SET network_policy = (SELECT network_policy FROM sandboxes WHERE sandboxes.id = snapshots.sandbox_id)
+		WHERE network_policy = '' AND sandbox_id IN (SELECT id FROM sandboxes)`); err != nil {
+		return fmt.Errorf("migrate snapshot network policy: %w", err)
+	}
 	return nil
 }
 
@@ -376,9 +386,9 @@ func (s *Store) ListIdleSandboxes(ctx context.Context, now time.Time) ([]protoco
 
 func (s *Store) CreateSnapshot(ctx context.Context, snap *protocol.Snapshot) error {
 	_, err := s.db.ExecContext(ctx, `
-		INSERT INTO snapshots (id, sandbox_id, name, storage_ref, created_at)
-		VALUES (?, ?, ?, ?, ?)`,
-		snap.ID, snap.SandboxID, snap.Name, snap.StorageRef, snap.CreatedAt.UTC().Format(time.RFC3339Nano),
+		INSERT INTO snapshots (id, sandbox_id, name, storage_ref, network_policy, created_at)
+		VALUES (?, ?, ?, ?, ?, ?)`,
+		snap.ID, snap.SandboxID, snap.Name, snap.StorageRef, snap.NetworkPolicy, snap.CreatedAt.UTC().Format(time.RFC3339Nano),
 	)
 	if err != nil {
 		return fmt.Errorf("insert snapshot: %w", err)
@@ -390,9 +400,9 @@ func (s *Store) GetSnapshot(ctx context.Context, idOrName string) (*protocol.Sna
 	var snap protocol.Snapshot
 	var createdStr string
 	err := s.db.QueryRowContext(ctx, `
-		SELECT id, sandbox_id, name, storage_ref, created_at
+		SELECT id, sandbox_id, name, storage_ref, network_policy, created_at
 		FROM snapshots WHERE id = ? OR name = ?`, idOrName, idOrName).
-		Scan(&snap.ID, &snap.SandboxID, &snap.Name, &snap.StorageRef, &createdStr)
+		Scan(&snap.ID, &snap.SandboxID, &snap.Name, &snap.StorageRef, &snap.NetworkPolicy, &createdStr)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -417,7 +427,7 @@ func (s *Store) DeleteSnapshot(ctx context.Context, idOrName string) (*protocol.
 
 func (s *Store) ListSnapshots(ctx context.Context) ([]protocol.Snapshot, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT id, sandbox_id, name, storage_ref, created_at
+		SELECT id, sandbox_id, name, storage_ref, network_policy, created_at
 		FROM snapshots ORDER BY created_at DESC`)
 	if err != nil {
 		return nil, err
@@ -428,7 +438,7 @@ func (s *Store) ListSnapshots(ctx context.Context) ([]protocol.Snapshot, error) 
 	for rows.Next() {
 		var snap protocol.Snapshot
 		var createdStr string
-		if err := rows.Scan(&snap.ID, &snap.SandboxID, &snap.Name, &snap.StorageRef, &createdStr); err != nil {
+		if err := rows.Scan(&snap.ID, &snap.SandboxID, &snap.Name, &snap.StorageRef, &snap.NetworkPolicy, &createdStr); err != nil {
 			return nil, err
 		}
 		snap.CreatedAt, _ = time.Parse(time.RFC3339Nano, createdStr)
