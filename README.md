@@ -33,7 +33,7 @@ There is no yass cloud and no account. You pay your server host and your model p
 | **Snapshot once, fork many** | Install your tools once, save a snapshot, and start any number of copies from it. A fork is a separate copy: nothing done in one touches the other |
 | **A browser the agent can drive** | `--browser` adds Chromium, element-level browser tools and a desktop you can watch live |
 | **Files in and out** | `yass cp` copies a file or a whole project into a sandbox and brings results back |
-| **Agent Playback** | Every command sent to a sandbox is recorded with its output and the files it changed. Step back through a run, see which step wrote each line, and export the run as one file to share |
+| **Agent Playback** | Every command sent to a sandbox is recorded with its output and the files it changed. Step back through a run, see which step wrote each line, see the commands an agent proposed that never ran, fork a sandbox from any step, and export the run as one file to share |
 | **Your hardware** | Any Ubuntu or Debian server, an AWS instance yass starts and stops for you, a Lima VM on a Mac, or WSL2 |
 
 ## Quickstart
@@ -132,26 +132,29 @@ File contents copied with `yass_cp` go straight to the server. They do not pass 
 
 Putting an agent in a box answers "what can it touch?" Playback answers the question you ask an hour later: what did it do?
 
-Every command sent to a sandbox is recorded with its output, its exit code and the files it changed. This is a real run: a test fails, one line is fixed, the test passes.
+Every command sent to a sandbox is recorded with its output, its exit code and the files it changed. This is a real run: a test fails, the agent proposes editing the test instead and that command never runs, one line is fixed, the test passes.
 
 ```console
 $ yass playback shop
-Playback of shop (yx_22cb81cd): 4 steps, 1 failed, 2 file states, 2 files changed
+Playback of shop (yx_d5fa35a6): 4 steps, 1 failed, 2 file states, 2 files changed
 Not recorded: interactive shell sessions (yass ssh); browser and computer actions.
 
-   1  ✓ ok         402ms  yass cp → /workspace/shop
-        d91afed104  after this step
+   1  ✓ ok         312ms  yass cp → /workspace/shop
+        949e3dbb9c  after this step
           A shop/cart.js  +6 -0
           A shop/test.js  +4 -0
-   2  ✗ exit 1     376ms  cd /workspace/shop && node test.js
-   3  ✓ ok         109ms  cd /workspace/shop && sed -i 's/item.price + item.qty/item.price * item.qty/' cart.js
-        2716fc45c5  after this step
+   2  ✗ exit 1     190ms  cd /workspace/shop && node test.js
+   3  ✓ ok          78ms  cd /workspace/shop && sed -i 's/item.price + item.qty/item.price * item.qty/' cart.js
+        65603efcf3  after this step
           M shop/cart.js  +1 -1
-   4  ✓ ok         160ms  cd /workspace/shop && node test.js
+   4  ✓ ok         104ms  cd /workspace/shop && node test.js
 
 Changed files, start to now:
   A shop/cart.js  +6 -0  last changed at step 3
   A shop/test.js  +4 -0  last changed at step 1
+
+Proposed by the agent, did not run:
+  after step 2  not run   cd /workspace/shop && sed -i 's/, 30)/, 13)/' test.js
 
 More: yass playback shop --step N | --diff <checkpoint> | --blame <path>
 ```
@@ -165,6 +168,29 @@ More: yass playback shop --step N | --diff <checkpoint> | --blame <path>
 | `yass playback <box> --export run.html` | The whole run in one file you can send to someone |
 | `yass playback <box> --fork-at N` | A fork of the sandbox with the work-folder files put back to how they were saved at or before step N. Installed packages, running processes and ignored files stay as they are now, and the original is not changed |
 | `yass hook install claude` | Have Claude Code report each sandbox command it proposes, so Playback also lists the ones that never ran |
+
+### Commands that did not run
+
+An agent often asks for a command that never reaches the sandbox, because you said no or it changed its mind. With the Claude Code hook installed, Playback lists those commands next to the step they came after.
+
+```bash
+yass hook install claude
+```
+
+The record says only that a command was asked for and did not run. It does not say who stopped it. `blocked` appears only when the agent's own permission system refused the command and said so. Only Claude Code reports proposals so far, and only for commands sent through the yass exec tool. If the server cannot be reached, the hook gives up after about 2 seconds and lets the command go ahead.
+
+### Fork from a step
+
+A fork is a separate copy of a sandbox: nothing done in one touches the other. Forking from a step gives you that copy with the work-folder files as they were saved at or before that step, so you can try the path the agent did not take.
+
+```console
+$ yass playback shop --fork-at 1 --name shop-again
+✓ shop-again (yx_7656404a) has the files of shop as saved at step 1 (file state 949e3dbb9c)
+  Put back: files in the work folder, as saved in that file state.
+  Not put back: installed packages, running processes, ignored files, files outside the work folder and the project's own git history stay as they are in the source now.
+```
+
+The original sandbox is not changed, and the fork keeps its own record. Forking from a proposed command does not run that command: run it in the fork yourself. The same action is `at_step` on the `yass_fork` MCP tool, `playback_fork` in the Python client, `playbackFork` in the TypeScript client, and a button in the Mac app.
 
 ### Share a run
 
@@ -180,7 +206,9 @@ An export holds what the agent ran and what it printed. Before it leaves the ser
 
 Another agent can read the same record through the `playback` MCP tool, so the one fixing a problem can see what the first one did. File history needs git in the sandbox, which `yass setup` installs.
 
-<img src="site/img/mac-playback.webp" alt="Playback in the yass Mac app: a timeline of steps, the file as a step left it, and the step that wrote each line" width="900">
+In the Mac app the run is drawn left to right on a time axis: one line for the run, a dashed branch for each command that did not run, and a branch for each fork. A ring marks a step where files were saved, a thick stretch is a long step, and orange marks a failure. A fork's branch shows its name and the step it started from, not the steps run inside it.
+
+<img src="site/img/mac-playback-lines.png" alt="Playback in the yass Mac app: a run of 23 steps drawn as a line over six minutes, three dashed branches for commands that did not run, one fork from step 13, and a Fork from step 13 button" width="900">
 
 ## A browser the agent can drive
 
@@ -197,7 +225,7 @@ The browser runs inside the sandbox, so it can load an app the agent just starte
 
 ## Mac app
 
-A free app for people who would rather look than type. It shows every sandbox live, its logs, and a Playback of what an agent did, and it installs the `yass` command for your shell.
+A free app for people who would rather look than type. It shows every sandbox live, its logs, and a Playback of what an agent did, drawn as lines with a button to fork from any step, and it installs the `yass` command for your shell.
 
 <img src="site/img/mac-sandboxes.webp" alt="The yass Mac app listing sandboxes with their status, internet access and the machine they run on" width="900">
 
@@ -253,6 +281,8 @@ yass.cp("./app", "box:/workspace/app")
 result = yass.exec("box", "cd /workspace/app && npm test")
 print(result)
 print(yass.playback("box"))
+yass.playback_fork("box", step=1, name="box-again")
+yass.delete("box-again")
 yass.delete("box")
 ```
 
@@ -286,6 +316,9 @@ On the gVisor and container runtimes, sandboxes cannot reach each other or the s
 - Publish the SDKs as packages. They are single files in this repository.
 - Provide public HTTPS URLs for a sandbox. `yass forward --public` uses your own `ngrok`.
 - Record interactive `yass ssh` sessions or browser actions in Playback.
+- Put back anything but work-folder files when you fork from a step. Installed packages, running processes and ignored files stay as they are in the source now.
+- Report proposed commands from agents other than Claude Code.
+- Show commands that did not run, forks or a fork's origin in the HTML and Markdown exports. The JSON export carries them.
 - Run verified on Arch, Fedora or Windows with WSL2. The install paths exist but have not been run on real machines.
 
 ## Compared with others
