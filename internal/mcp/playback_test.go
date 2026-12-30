@@ -82,7 +82,12 @@ func (f *playbackFake) PlaybackBlame(ctx context.Context, idOrName, path, checkp
 
 func callPlayback(t *testing.T, c mcp.Client, args map[string]any) (string, bool) {
 	t.Helper()
-	params, _ := json.Marshal(map[string]any{"name": "playback", "arguments": args})
+	return callNamed(t, c, "playback", args)
+}
+
+func callNamed(t *testing.T, c mcp.Client, tool string, args map[string]any) (string, bool) {
+	t.Helper()
+	params, _ := json.Marshal(map[string]any{"name": tool, "arguments": args})
 	line, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": json.RawMessage(params)})
 	var out bytes.Buffer
 	if err := mcp.ServeStdio(context.Background(), c, bytes.NewReader(append(line, '\n')), &out); err != nil {

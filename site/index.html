@@ -638,7 +638,7 @@
       </div>
       <div class="explorer">
         <div class="ex-list" role="tablist" aria-label="Features">
-          <button class="ex-item" role="tab" aria-selected="true" data-f="0"><span class="prog"></span><h3>Snapshots and forks</h3><p>Install dependencies once, save a snapshot, and fork as many sandboxes from it as your server holds.</p></button>
+          <button class="ex-item" role="tab" aria-selected="true" data-f="0"><span class="prog"></span><h3>Snapshots and forks</h3><p>Install dependencies once and save a snapshot. A fork is a separate copy of a sandbox or snapshot: it starts with the same files and tools, and nothing done in one copy touches the other. Fork as many as your server holds.</p></button>
           <button class="ex-item" role="tab" aria-selected="false" data-f="1"><span class="prog"></span><h3>Browser and computer use</h3><p>Add <code>--browser</code> and your agent drives a real browser by element over MCP, with no Playwright code, on a desktop you can watch live. Turn on the ready pool and a new browser sandbox was ready in about 0.13 s on a 2 vCPU test VM. Sandboxes without a browser stay lean.</p></button>
           <button class="ex-item" role="tab" aria-selected="false" data-f="2"><span class="prog"></span><h3>No internet when you say so</h3><p>Untrusted code runs with no internet, and the agent still reaches its model through the proxy.</p></button>
           <button class="ex-item" role="tab" aria-selected="false" data-f="3"><span class="prog"></span><h3>Previews and checks</h3><p>Open ports forward to your laptop, and <code>yass verify</code> loads the running app in the sandbox's browser and fails on errors.</p></button>
@@ -647,7 +647,7 @@
           <button class="ex-item" role="tab" aria-selected="false" data-f="6"><span class="prog"></span><h3>Measure your own box</h3><p><code>yass bench start</code> reports median, p90 and p99 start times on your hardware.</p></button>
         </div>
         <div>
-          <p class="ex-desc" id="ex-desc">Install dependencies once, save a snapshot, and fork as many sandboxes from it as your server holds.</p>
+          <p class="ex-desc" id="ex-desc">Install dependencies once and save a snapshot. A fork is a separate copy of a sandbox or snapshot: it starts with the same files and tools, and nothing done in one copy touches the other. Fork as many as your server holds.</p>
           <div class="term ex-term">
             <div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span id="ex-title">snapshots and forks</span></div>
 <div class="term-body" id="ex-body"><span class="t-dim">$</span> <span class="t-cmd">yass snapshot save web warm-node</span>

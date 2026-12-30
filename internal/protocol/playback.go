@@ -113,6 +113,8 @@ type PlaybackResponse struct {
 	FilesOmitted     int                `json:"files_omitted,omitempty"`
 	Steps            []PlaybackStep     `json:"steps,omitzero"`
 	NotRun           []PlaybackProposal `json:"not_run,omitzero"`
+	Forks            []PlaybackFork     `json:"forks,omitzero"`
+	ForkedFrom       *PlaybackFork      `json:"forked_from,omitempty"`
 	NextFrom         int                `json:"next_from,omitempty"`
 }
 
@@ -167,3 +169,31 @@ type PlaybackExport struct {
 	LeftOut     []string                `json:"left_out"`
 	Redacted    int                     `json:"redacted"`
 }
+
+type PlaybackFork struct {
+	SandboxID  string    `json:"sandbox_id"`
+	Name       string    `json:"name"`
+	Checkpoint string    `json:"checkpoint"`
+	Step       int       `json:"step"`
+	At         time.Time `json:"at"`
+}
+
+type PlaybackForkRequest struct {
+	Checkpoint string `json:"checkpoint,omitempty"`
+	Step       int    `json:"step,omitempty"`
+	Name       string `json:"name,omitempty"`
+}
+
+type PlaybackForkResponse struct {
+	Sandbox    Sandbox `json:"sandbox"`
+	Source     string  `json:"source"`
+	Checkpoint string  `json:"checkpoint"`
+	Step       int     `json:"step"`
+	Restored   string  `json:"restored"`
+	NotChanged string  `json:"not_changed"`
+}
+
+const (
+	PlaybackForkRestored   = "files in the work folder, as saved in that file state"
+	PlaybackForkNotChanged = "installed packages, running processes, ignored files, files outside the work folder and the project's own git history stay as they are in the source now"
+)

@@ -75,3 +75,11 @@ func (c *Client) PlaybackExport(ctx context.Context, idOrName string, content bo
 func (c *Client) PlaybackPropose(ctx context.Context, idOrName string, req protocol.PlaybackProposalRequest) error {
 	return c.doJSON(ctx, http.MethodPost, "/v1/sandboxes/"+url.PathEscape(idOrName)+"/playback/proposals", req, nil)
 }
+
+func (c *Client) PlaybackFork(ctx context.Context, idOrName string, req protocol.PlaybackForkRequest) (*protocol.PlaybackForkResponse, error) {
+	var out protocol.PlaybackForkResponse
+	if err := c.doJSON(ctx, http.MethodPost, "/v1/sandboxes/"+url.PathEscape(idOrName)+"/playback/fork", req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}

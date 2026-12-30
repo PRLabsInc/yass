@@ -104,6 +104,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/sandboxes/{id}/files", s.endOnShutdown(s.handleGetFiles))
 	mux.HandleFunc("GET /v1/sandboxes/{id}/playback", s.handlePlayback)
 	mux.HandleFunc("POST /v1/sandboxes/{id}/playback/proposals", s.handlePlaybackProposal)
+	mux.HandleFunc("POST /v1/sandboxes/{id}/playback/fork", s.handlePlaybackFork)
 	mux.HandleFunc("GET /v1/sandboxes/{id}/playback/diff", s.handlePlaybackDiff)
 	mux.HandleFunc("GET /v1/sandboxes/{id}/playback/blame", s.handlePlaybackBlame)
 	mux.HandleFunc("GET /v1/sandboxes/{id}/playback/export", s.handlePlaybackExport)
@@ -712,14 +713,20 @@ func (s *Server) handleListSnapshots(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleFork(w http.ResponseWriter, r *http.Request) {
-	sourceIDOrName := r.PathValue("id")
 	var req protocol.ForkSandboxRequest
 	_ = json.NewDecoder(r.Body).Decode(&req)
+	forked, status, bad := s.forkSandbox(r.Context(), r.PathValue("id"), req)
+	if forked == nil {
+		writeJSON(w, status, bad)
+		return
+	}
+	writeJSON(w, status, forked)
+}
 
+func (s *Server) forkSandbox(ctx context.Context, sourceIDOrName string, req protocol.ForkSandboxRequest) (*protocol.Sandbox, int, protocol.ErrorResponse) {
 	asked, err := protocol.ParseNetworkPolicy(req.NetworkPolicy)
 	if err != nil {
-		writeJSON(w, http.StatusBadRequest, protocol.ErrorResponse{Error: err.Error()})
-		return
+		return nil, http.StatusBadRequest, protocol.ErrorResponse{Error: err.Error()}
 	}
 
 	var imageRef string
@@ -728,21 +735,19 @@ func (s *Server) handleFork(w http.ResponseWriter, r *http.Request) {
 	vcpus, memMB := req.VCPUs, req.MemoryMB
 
 	// Allow forking from either a live/stopped sandbox OR a saved snapshot!
-	if snap, err := s.store.GetSnapshot(r.Context(), sourceIDOrName); err == nil {
+	if snap, err := s.store.GetSnapshot(ctx, sourceIDOrName); err == nil {
 		imageRef = snap.StorageRef
 		netPolicy = snap.NetworkPolicy
-		if src, err := s.store.GetSandbox(r.Context(), snap.SandboxID); err == nil {
+		if src, err := s.store.GetSandbox(ctx, snap.SandboxID); err == nil {
 			browser = src.Browser
 		}
 	} else {
-		sb, err := s.store.GetSandbox(r.Context(), sourceIDOrName)
+		sb, err := s.store.GetSandbox(ctx, sourceIDOrName)
 		if errors.Is(err, store.ErrNotFound) {
-			writeJSON(w, http.StatusNotFound, protocol.ErrorResponse{Error: "source sandbox or snapshot not found", Code: "not_found"})
-			return
+			return nil, http.StatusNotFound, protocol.ErrorResponse{Error: "source sandbox or snapshot not found", Code: "not_found"}
 		}
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, protocol.ErrorResponse{Error: err.Error()})
-			return
+			return nil, http.StatusInternalServerError, protocol.ErrorResponse{Error: err.Error()}
 		}
 		netPolicy, browser = sb.NetworkPolicy, sb.Browser
 		if vcpus <= 0 {
@@ -752,9 +757,8 @@ func (s *Server) handleFork(w http.ResponseWriter, r *http.Request) {
 			memMB = sb.MemoryMB
 		}
 		imageRef = fmt.Sprintf("yass-fork/%s:latest", uuid.NewString()[:8])
-		if err := s.backend.Snapshot(r.Context(), sb.ID, imageRef); err != nil {
-			writeJSON(w, http.StatusInternalServerError, protocol.ErrorResponse{Error: err.Error()})
-			return
+		if err := s.backend.Snapshot(ctx, sb.ID, imageRef); err != nil {
+			return nil, http.StatusInternalServerError, protocol.ErrorResponse{Error: err.Error()}
 		}
 	}
 
@@ -784,36 +788,33 @@ func (s *Server) handleFork(w http.ResponseWriter, r *http.Request) {
 		MemoryMB:   memMB,
 		WorkDir:    "/workspace",
 		ProxyToken: newSandboxToken(),
-		SecretEnv:  s.loadSecretEnv(r.Context()),
+		SecretEnv:  s.loadSecretEnv(ctx),
 		CreatedAt:  now,
 		UpdatedAt:  now,
 	}
 	forked.NetworkPolicy = netPolicy
 	forked.Browser = browser
 
-	if err := s.store.CreateSandbox(r.Context(), forked); err != nil {
+	if err := s.store.CreateSandbox(ctx, forked); err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
-			writeJSON(w, http.StatusConflict, protocol.ErrorResponse{
+			return nil, http.StatusConflict, protocol.ErrorResponse{
 				Error: fmt.Sprintf("sandbox %q already exists", name),
 				Code:  "already_exists",
-			})
-			return
+			}
 		}
-		writeJSON(w, http.StatusInternalServerError, protocol.ErrorResponse{Error: err.Error()})
-		return
+		return nil, http.StatusInternalServerError, protocol.ErrorResponse{Error: err.Error()}
 	}
 
-	if err := s.backend.Create(r.Context(), forked); err != nil {
-		_, _ = s.store.DeleteSandbox(r.Context(), forked.ID)
-		writeJSON(w, http.StatusInternalServerError, protocol.ErrorResponse{Error: err.Error()})
-		return
+	if err := s.backend.Create(ctx, forked); err != nil {
+		_, _ = s.store.DeleteSandbox(ctx, forked.ID)
+		return nil, http.StatusInternalServerError, protocol.ErrorResponse{Error: err.Error()}
 	}
 
 	forked.Status = "running"
-	_ = s.store.UpdateSandboxStatus(r.Context(), forked.ID, forked.Status)
+	_ = s.store.UpdateSandboxStatus(ctx, forked.ID, forked.Status)
 
 	if forked.Browser {
-		s.startBrowserServices(r.Context(), forked.ID)
+		s.startBrowserServices(ctx, forked.ID)
 	}
 
 	s.publish(protocol.Event{
@@ -824,7 +825,7 @@ func (s *Server) handleFork(w http.ResponseWriter, r *http.Request) {
 		Timestamp: time.Now().UTC(),
 	})
 
-	writeJSON(w, http.StatusCreated, forked)
+	return forked, http.StatusCreated, protocol.ErrorResponse{}
 }
 
 func (s *Server) handleSandboxNetwork(w http.ResponseWriter, r *http.Request) {

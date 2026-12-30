@@ -183,6 +183,7 @@ Usage:
   yass pool [set --browser N]           Keep N browser sandboxes pre-started so yass new --browser returns at once
   yass playback <id|name> [--step N]    Step back through what ran in a sandbox: commands, output, and which step wrote which line (--diff, --blame)
   yass playback <id|name> --export <file>  Write the whole run to one file to share: .html, .md or .json (--no-content leaves out output, diffs and file contents)
+  yass playback <id|name> --fork-at N   Make a new sandbox with the work-folder files as saved at or before step N (--name to name it)
   yass hook install claude              Have Claude Code report each sandbox command it proposes, so Playback can show the ones that did not run
   yass bench start [--n 10]             Benchmark sandbox start latency (median, p90, p99)
   yass events [--sandbox id] [--replay N] Stream live sandbox & proxy events (SSE)

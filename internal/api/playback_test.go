@@ -97,19 +97,21 @@ func (e *playbackEnv) playback(t *testing.T, name, query string) protocol.Playba
 }
 
 type fakeGit struct {
-	mu          sync.Mutex
-	installed   bool
-	head        int
-	pending     []protocol.PlaybackFile
-	net         []protocol.PlaybackFile
-	checkpoints int
-	internal    []string
-	commands    []protocol.ExecRequest
-	answered    chan struct{}
-	diffReply   string
-	blameReply  string
-	user        func(ctx context.Context, req protocol.ExecRequest) (*protocol.ExecResponse, error)
-	gate        func()
+	mu           sync.Mutex
+	installed    bool
+	head         int
+	pending      []protocol.PlaybackFile
+	net          []protocol.PlaybackFile
+	checkpoints  int
+	internal     []string
+	commands     []protocol.ExecRequest
+	answered     chan struct{}
+	diffReply    string
+	blameReply   string
+	restoreReply string
+	restores     []string
+	user         func(ctx context.Context, req protocol.ExecRequest) (*protocol.ExecResponse, error)
+	gate         func()
 }
 
 func newFakeGit() *fakeGit {
@@ -192,6 +194,12 @@ func (f *fakeGit) exec(ctx context.Context, id string, req protocol.ExecRequest)
 		return &protocol.ExecResponse{Stdout: f.blameReply}, nil
 	case strings.Contains(req.Command, "g diff --no-color"):
 		return &protocol.ExecResponse{Stdout: f.diffReply}, nil
+	case strings.Contains(req.Command, "g read-tree --reset"):
+		f.restores = append(f.restores, id)
+		if f.restoreReply != "" {
+			return &protocol.ExecResponse{Stdout: f.restoreReply}, nil
+		}
+		return &protocol.ExecResponse{Stdout: api.PlaybackMarker + " restored " + fakeHash(9) + "\n"}, nil
 	}
 	f.checkpoints++
 	defer func() { f.answered <- struct{}{} }()

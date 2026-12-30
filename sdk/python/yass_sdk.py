@@ -247,6 +247,9 @@ class YassClient:
             query["checkpoint"] = checkpoint
         return self._request("GET", f"/v1/sandboxes/{_seg(sandbox)}/playback/blame?{urllib.parse.urlencode(query)}")
 
+    def playback_fork(self, sandbox: str, step: int, name: str = "") -> dict[str, Any]:
+        return self._request("POST", f"/v1/sandboxes/{_seg(sandbox)}/playback/fork", {"step": step, "name": name})
+
     def playback_export(self, sandbox: str, content: bool = True) -> dict[str, Any]:
         suffix = "" if content else "?content=false"
         return self._request("GET", f"/v1/sandboxes/{_seg(sandbox)}/playback/export{suffix}")

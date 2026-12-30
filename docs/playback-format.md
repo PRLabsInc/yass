@@ -60,6 +60,8 @@ A record holds commands an agent ran, what they printed, and file contents. Any 
 | `files` | Each file changed between the start and the end: `path`, `status` (`added`, `modified` or `deleted`), `added` and `removed` line counts, and the last step and file state that touched it. `files_omitted` counts files beyond the listed ones. |
 | `steps` | Every step, in order. |
 | `not_run` | Commands an agent proposed for this sandbox that never ran here. Present only when an agent reports its proposals, which Claude Code does after `yass hook install claude`. |
+| `forks` | Sandboxes forked from this one at a step with `yass playback --fork-at`: each has `sandbox_id`, `name`, the `checkpoint` whose files it started with, that checkpoint's `step`, and `at`. Present only when there is one. Forks that were deleted are not listed. |
+| `forked_from` | On a sandbox made that way: the `sandbox_id` and `name` it was forked from, with the same `checkpoint`, `step` and `at`. |
 
 ### A step
 
