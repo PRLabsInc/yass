@@ -107,6 +107,7 @@ struct RunTimeline: View {
 
     private func caption(_ s: PlaybackStep) -> String {
         if s.status == "failed" { return "exit \(s.exitCode ?? 1)" }
+        if s.status == "error" || s.status == "cut" { return program(s.command) }
         let files = s.files
         if files.count == 1, let f = files.first { return "changed " + (f.path.split(separator: "/").last.map(String.init) ?? f.path) }
         if files.count > 1 { return "changed \(files.count) files" }

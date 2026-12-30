@@ -379,6 +379,14 @@ func (s *Server) handlePlaybackExport(w http.ResponseWriter, r *http.Request) {
 	}
 	red.ctx = r.Context()
 	red.left = s.playback.scanTime()
+	for i := range out.Playback.NotRun {
+		p := &out.Playback.NotRun[i]
+		var ok bool
+		if p.Command, ok = red.apply(p.Command, ""); !ok {
+			p.Command = playbackNotScanned
+		}
+		p.Reason = red.stored(p.Reason)
+	}
 	for i := range out.Playback.Steps {
 		step := &out.Playback.Steps[i]
 		var ok bool

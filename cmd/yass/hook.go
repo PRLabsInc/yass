@@ -20,12 +20,12 @@ import (
 const (
 	hookUsage      = "usage: yass hook claude | yass hook install claude [--settings <file>]"
 	hookMatcher    = "mcp__.*__yass_exec"
-	hookTimeout    = 4 * time.Second
+	hookTimeout    = 2 * time.Second
 	hookMaxInput   = 1 << 20
 	hookExecSuffix = "__yass_exec"
 )
 
-var hookClaudeEvents = []string{"PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionDenied"}
+var hookClaudeEvents = []string{"PreToolUse", "PermissionDenied"}
 
 type hookInput struct {
 	Event     string `json:"hook_event_name"`
