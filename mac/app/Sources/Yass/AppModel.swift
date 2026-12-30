@@ -57,6 +57,10 @@ final class AppModel {
     var playback: Playback?
     var playbackError: String?
     var playbackStep: Int?
+    var playbackProposal: String?
+    var forking = false
+    var forkMade: PlaybackForkResult?
+    var forkError: String?
     var playbackFile: String?
     var playbackAsOf = false
     var playbackCheckpoint: String?
@@ -539,6 +543,27 @@ final class AppModel {
         blameNote = nil
         blame = nil
         stepDiff = nil
+        forkMade = nil
+        forkError = nil
+        playbackProposal = nil
+    }
+
+    func fork(atStep step: Int) async {
+        guard let bridge, let id = selected, !forking else { return }
+        forking = true
+        forkMade = nil
+        forkError = nil
+        do {
+            let made: PlaybackForkResult = try await bridge.send("POST", path("sandboxes/\(id)/playback/fork"), body: ["step": step])
+            if selected == id { forkMade = made }
+        } catch let e as BridgeError where e.status == 404 || e.status == 405 {
+            forkError = "This server cannot fork from a step yet. Update it, then try again."
+        } catch {
+            forkError = error.localizedDescription
+        }
+        forking = false
+        await reload()
+        if selected == id { await loadPlayback() }
     }
 
     func loadPlayback() async {
@@ -563,7 +588,15 @@ final class AppModel {
         Task { await loadBlame() }
     }
 
+    func pick(proposal: String) {
+        pick(step: nil)
+        playbackProposal = proposal
+    }
+
     func pick(step: Int?, checkpoint: String? = nil) {
+        playbackProposal = nil
+        forkMade = nil
+        forkError = nil
         playbackStep = step
         playbackCheckpoint = checkpoint
         stepDiff = nil

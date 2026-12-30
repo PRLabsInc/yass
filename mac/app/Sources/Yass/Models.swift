@@ -199,6 +199,23 @@ struct Playback: Decodable {
     let files: [PlaybackFile]?
     let steps: [PlaybackStep]?
     let notRun: [PlaybackProposal]?
+    let forks: [PlaybackFork]?
+    let forkedFrom: PlaybackFork?
+}
+
+struct PlaybackFork: Decodable, Hashable {
+    let sandboxId: String
+    let name: String
+    let checkpoint: String
+    let step: Int
+    let at: String?
+}
+
+struct PlaybackForkResult: Decodable {
+    let sandbox: Sandbox
+    let source: String
+    let checkpoint: String
+    let step: Int
 }
 
 struct BlameLine: Decodable, Hashable, Identifiable {

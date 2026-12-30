@@ -14,7 +14,7 @@ struct PlaybackView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     summary(pb)
                     Scrubber(steps: steps)
-                    RunTimeline(steps: steps, notRun: pb.notRun ?? [])
+                    RunTimeline(steps: steps, notRun: pb.notRun ?? [], forks: pb.forks ?? [])
                     Hairline()
                     HStack(alignment: .top, spacing: 0) {
                         ScrollView { index(pb, steps) }.frame(width: 300)
@@ -37,10 +37,14 @@ struct PlaybackView: View {
         return VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Text(pb.summary.steps == 1 ? "1 step" : "\(pb.summary.steps) steps").foregroundStyle(Theme.text)
-                Text(failed == 0 ? "none failed" : "\(failed) failed").foregroundStyle(failed == 0 ? Theme.text2 : Theme.bad)
+                Text(failed == 0 ? "none failed" : "\(failed) failed").foregroundStyle(failed == 0 ? Theme.text2 : Theme.accent)
+                if let n = pb.notRun?.count, n > 0 { Text("\(n) did not run").foregroundStyle(Theme.text2) }
                 Text((pb.summary.filesChanged ?? 0) == 1 ? "1 file changed" : "\(pb.summary.filesChanged ?? 0) files changed").foregroundStyle(Theme.text2)
             }
             .font(.system(size: 13, weight: .medium))
+            if let from = pb.forkedFrom {
+                Text("Forked from \(from.name), with the project files as saved at its step \(from.step).").font(.system(size: 12)).foregroundStyle(Theme.text2)
+            }
             if pb.recording == false {
                 Text("Recording is turned off on this server. This is what was kept before.").font(.system(size: 12)).foregroundStyle(Theme.accent)
             }
@@ -70,8 +74,8 @@ struct PlaybackView: View {
                         Text(f.path).font(Theme.mono(12)).lineLimit(1).truncationMode(.head)
                             .foregroundStyle(model.playbackFile == f.path ? Theme.text : Theme.text2)
                         Spacer(minLength: 4)
-                        Text("+\(f.added ?? 0)").font(Theme.mono(11)).foregroundStyle(Theme.ok)
-                        Text("-\(f.removed ?? 0)").font(Theme.mono(11)).foregroundStyle(Theme.bad)
+                        Text("+\(f.added ?? 0)").font(Theme.mono(11)).foregroundStyle(Theme.text2)
+                        Text("-\(f.removed ?? 0)").font(Theme.mono(11)).foregroundStyle(Theme.text3)
                     }
                     .padding(.vertical, 5).padding(.trailing, 14).contentShape(Rectangle())
                 }
@@ -82,7 +86,7 @@ struct PlaybackView: View {
                 Button { model.pick(step: s.seq) } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("\(s.seq)").font(Theme.mono(11)).foregroundStyle(Theme.text3).frame(width: 22, alignment: .trailing)
-                        Dot(status: s.status == "ok" ? "ok" : "fail")
+                        RunDot(status: s.status)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(s.command).font(Theme.mono(12)).lineLimit(1).foregroundStyle(model.playbackStep == s.seq ? Theme.text : Theme.text2)
                             Text(caption(s)).font(.system(size: 11)).foregroundStyle(Theme.text3)
@@ -238,9 +242,9 @@ struct StepCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Dot(status: step.status == "ok" ? "ok" : "fail")
+                RunDot(status: step.status)
                 Text("Step \(step.seq)").font(.system(size: 13, weight: .semibold))
-                Text(verdict).font(Theme.mono(12)).foregroundStyle(step.status == "ok" ? Theme.text2 : Theme.bad)
+                Text(verdict).font(Theme.mono(12)).foregroundStyle(step.status == "ok" ? Theme.text2 : Theme.accent)
                 if let at = step.startedAt { Text(ago(at)).font(.system(size: 12)).foregroundStyle(Theme.text3) }
             }
             Text(step.command).font(Theme.mono(12)).foregroundStyle(Theme.text).textSelection(.enabled).lineLimit(full ? nil : 3)
