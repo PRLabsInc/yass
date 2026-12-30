@@ -218,6 +218,16 @@ func writePlaybackSummaryText(b *strings.Builder, res *protocol.PlaybackResponse
 			b.WriteString("\n")
 		}
 	}
+	if len(res.NotRun) > 0 {
+		b.WriteString("\nproposed by an agent but did not run (after step | status | command):\n")
+		for _, p := range res.NotRun {
+			command := strings.Join(strings.Fields(p.Command), " ")
+			if runes := []rune(command); len(runes) > 160 {
+				command = string(runes[:159]) + "…"
+			}
+			fmt.Fprintf(b, "%d | %s | %s\n", p.AfterStep, p.Status, command)
+		}
+	}
 	b.WriteString("\nsteps (seq | status | duration | command | file states):\n")
 }
 

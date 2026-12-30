@@ -425,6 +425,9 @@ func (s *Server) handlePlaybackExport(w http.ResponseWriter, r *http.Request) {
 		step := &out.Playback.Steps[i]
 		fields = append(fields, &step.Command, &step.Stdout, &step.Stderr, &step.Error)
 	}
+	for i := range out.Playback.NotRun {
+		fields = append(fields, &out.Playback.NotRun[i].Command, &out.Playback.NotRun[i].Reason)
+	}
 	for i := range out.Diffs {
 		fields = append(fields, &out.Diffs[i].Diff)
 	}

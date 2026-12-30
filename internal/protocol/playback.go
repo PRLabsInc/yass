@@ -9,6 +9,15 @@ const (
 	PlaybackStatusError   = "error"
 	PlaybackStatusCut     = "cut"
 
+	PlaybackProposalNotRun  = "not_run"
+	PlaybackProposalBlocked = "blocked"
+
+	PlaybackEventProposed = "proposed"
+	PlaybackEventRan      = "ran"
+	PlaybackEventBlocked  = "blocked"
+
+	PlaybackMaxProposals = 200
+
 	PlaybackKindBaseline = "baseline"
 	PlaybackKindStep     = "step"
 	PlaybackKindOutside  = "outside"
@@ -62,6 +71,26 @@ type PlaybackStep struct {
 	Checkpoints []PlaybackCheckpoint `json:"checkpoints"`
 }
 
+type PlaybackProposal struct {
+	ID        string    `json:"id"`
+	At        time.Time `json:"at"`
+	AfterStep int       `json:"after_step"`
+	Tool      string    `json:"tool"`
+	Command   string    `json:"command"`
+	Source    string    `json:"source"`
+	Status    string    `json:"status"`
+	Reason    string    `json:"reason,omitempty"`
+}
+
+type PlaybackProposalRequest struct {
+	ID      string `json:"id"`
+	Event   string `json:"event"`
+	Tool    string `json:"tool,omitempty"`
+	Command string `json:"command,omitempty"`
+	Source  string `json:"source,omitempty"`
+	Reason  string `json:"reason,omitempty"`
+}
+
 type PlaybackSummary struct {
 	Steps        int        `json:"steps"`
 	FailedSteps  int        `json:"failed_steps"`
@@ -73,17 +102,18 @@ type PlaybackSummary struct {
 }
 
 type PlaybackResponse struct {
-	SandboxID        string          `json:"sandbox_id"`
-	Name             string          `json:"name"`
-	Recording        bool            `json:"recording"`
-	FileStates       bool            `json:"file_states"`
-	FileStatesReason string          `json:"file_states_reason,omitempty"`
-	Baseline         string          `json:"baseline,omitempty"`
-	Summary          PlaybackSummary `json:"summary"`
-	Files            []PlaybackFile  `json:"files"`
-	FilesOmitted     int             `json:"files_omitted,omitempty"`
-	Steps            []PlaybackStep  `json:"steps,omitzero"`
-	NextFrom         int             `json:"next_from,omitempty"`
+	SandboxID        string             `json:"sandbox_id"`
+	Name             string             `json:"name"`
+	Recording        bool               `json:"recording"`
+	FileStates       bool               `json:"file_states"`
+	FileStatesReason string             `json:"file_states_reason,omitempty"`
+	Baseline         string             `json:"baseline,omitempty"`
+	Summary          PlaybackSummary    `json:"summary"`
+	Files            []PlaybackFile     `json:"files"`
+	FilesOmitted     int                `json:"files_omitted,omitempty"`
+	Steps            []PlaybackStep     `json:"steps,omitzero"`
+	NotRun           []PlaybackProposal `json:"not_run,omitzero"`
+	NextFrom         int                `json:"next_from,omitempty"`
 }
 
 type PlaybackOptions struct {

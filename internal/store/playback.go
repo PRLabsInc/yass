@@ -66,6 +66,19 @@ CREATE TABLE IF NOT EXISTS playback_checkpoints (
 	PRIMARY KEY (sandbox_id, ord)
 );
 
+CREATE TABLE IF NOT EXISTS playback_proposals (
+	sandbox_id TEXT NOT NULL REFERENCES sandboxes(id) ON DELETE CASCADE,
+	id TEXT NOT NULL,
+	at TEXT NOT NULL,
+	after_step INTEGER NOT NULL DEFAULT 0,
+	tool TEXT NOT NULL DEFAULT '',
+	command TEXT NOT NULL,
+	source TEXT NOT NULL DEFAULT '',
+	state TEXT NOT NULL,
+	reason TEXT NOT NULL DEFAULT '',
+	PRIMARY KEY (sandbox_id, id)
+);
+
 CREATE TABLE IF NOT EXISTS playback_state (
 	sandbox_id TEXT PRIMARY KEY REFERENCES sandboxes(id) ON DELETE CASCADE,
 	file_states INTEGER NOT NULL DEFAULT 0,
