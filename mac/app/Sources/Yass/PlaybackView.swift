@@ -14,6 +14,7 @@ struct PlaybackView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     summary(pb)
                     Scrubber(steps: steps)
+                    RunTimeline(steps: steps)
                     Hairline()
                     HStack(alignment: .top, spacing: 0) {
                         ScrollView { index(pb, steps) }.frame(width: 300)
