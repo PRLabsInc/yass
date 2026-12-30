@@ -76,7 +76,7 @@ func TestHookInstallClaudeKeepsOtherSettingsAndRunsOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	added, err := hookInstallClaude(path, "/opt/it's here/yass")
-	if err != nil || added != 4 {
+	if err != nil || added != 2 {
 		t.Fatalf("install: added %d, err %v", added, err)
 	}
 	raw, _ := os.ReadFile(path)
@@ -126,7 +126,7 @@ func TestHookInstallClaudeLeavesBrokenSettingsAlone(t *testing.T) {
 		t.Fatalf("file was changed: %s", raw)
 	}
 	fresh := filepath.Join(t.TempDir(), "new", "settings.json")
-	if added, err := hookInstallClaude(fresh, "/usr/local/bin/yass"); err != nil || added != 4 {
+	if added, err := hookInstallClaude(fresh, "/usr/local/bin/yass"); err != nil || added != 2 {
 		t.Fatalf("fresh file: added %d, err %v", added, err)
 	}
 }

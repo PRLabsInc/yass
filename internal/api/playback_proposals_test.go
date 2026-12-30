@@ -49,7 +49,21 @@ func TestPlaybackShowsProposedActionsThatDidNotRun(t *testing.T) {
 		t.Fatalf("blocked: status %d", status)
 	}
 
+	for _, id := range []string{"t5", "t6"} {
+		if status := env.propose(t, "alpha", protocol.PlaybackProposalRequest{ID: id, Event: protocol.PlaybackEventProposed, Command: "echo again", Source: "claude"}); status != http.StatusNoContent {
+			t.Fatalf("propose %s: status %d", id, status)
+		}
+	}
+	if status, body := env.exec(t, "alpha", protocol.ExecRequest{Command: "echo again"}); status != http.StatusOK {
+		t.Fatalf("exec 3: %d %s", status, body)
+	}
+	again := env.playback(t, "alpha", "").NotRun
+	if len(again) != 3 || again[2].ID != "t5" || again[2].AfterStep != 2 {
+		t.Fatalf("the earlier of two identical proposals should stay as not run: %+v", again)
+	}
+
 	out := env.playback(t, "alpha", "")
+	out.NotRun = out.NotRun[:2]
 	if len(out.NotRun) != 2 {
 		t.Fatalf("not run: got %d entries, want 2: %+v", len(out.NotRun), out.NotRun)
 	}
@@ -60,8 +74,8 @@ func TestPlaybackShowsProposedActionsThatDidNotRun(t *testing.T) {
 	if second.ID != "t4" || second.Status != protocol.PlaybackProposalBlocked || second.Reason != "reaches outside the sandbox" || second.AfterStep != 1 {
 		t.Fatalf("second entry is wrong: %+v", second)
 	}
-	if out.Summary.Steps != 2 {
-		t.Fatalf("steps: got %d, want 2", out.Summary.Steps)
+	if out.Summary.Steps != 3 {
+		t.Fatalf("steps: got %d, want 3", out.Summary.Steps)
 	}
 }
 

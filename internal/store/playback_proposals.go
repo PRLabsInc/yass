@@ -43,7 +43,7 @@ func (s *Store) MatchPlaybackProposal(ctx context.Context, sandboxID, command st
 		WHERE sandbox_id = ? AND id = (
 			SELECT id FROM playback_proposals
 			WHERE sandbox_id = ? AND state = ? AND command = ?
-			ORDER BY at, id LIMIT 1)`,
+			ORDER BY at DESC, id DESC LIMIT 1)`,
 		proposalStateRan, sandboxID, sandboxID, proposalStateProposed, command)
 	return err
 }
