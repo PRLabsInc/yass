@@ -71,3 +71,7 @@ func (c *Client) PlaybackExport(ctx context.Context, idOrName string, content bo
 	}
 	return &out, nil
 }
+
+func (c *Client) PlaybackPropose(ctx context.Context, idOrName string, req protocol.PlaybackProposalRequest) error {
+	return c.doJSON(ctx, http.MethodPost, "/v1/sandboxes/"+url.PathEscape(idOrName)+"/playback/proposals", req, nil)
+}

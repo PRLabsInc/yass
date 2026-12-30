@@ -14,7 +14,7 @@ struct PlaybackView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     summary(pb)
                     Scrubber(steps: steps)
-                    RunTimeline(steps: steps)
+                    RunTimeline(steps: steps, notRun: pb.notRun ?? [])
                     Hairline()
                     HStack(alignment: .top, spacing: 0) {
                         ScrollView { index(pb, steps) }.frame(width: 300)
@@ -216,20 +216,6 @@ struct Scrubber: View {
     var body: some View {
         HStack(spacing: 10) {
             Button { move(-1) } label: { Image(systemName: "chevron.left").font(.system(size: 11, weight: .medium)) }.buttonStyle(.plain)
-            HStack(spacing: 2) {
-                ForEach(steps) { s in
-                    let on = model.playbackStep == s.seq
-                    Button { model.pick(step: s.seq) } label: {
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(s.status == "ok" ? (on ? Theme.text : Theme.text3.opacity(0.45)) : Theme.bad.opacity(on ? 1 : 0.65))
-                            .frame(maxWidth: 26, minHeight: on ? 22 : 12, maxHeight: on ? 22 : 12)
-                            .frame(height: 24)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .help("Step \(s.seq): \(s.command)")
-                }
-            }
             Button { move(1) } label: { Image(systemName: "chevron.right").font(.system(size: 11, weight: .medium)) }.buttonStyle(.plain)
             Text(model.playbackStep.map { "Step \($0) of \(steps.count)" } ?? (steps.count == 1 ? "1 step" : "\(steps.count) steps")).font(Theme.mono(12)).foregroundStyle(Theme.text2)
             Spacer()

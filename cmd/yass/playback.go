@@ -249,6 +249,12 @@ func writePlaybackTimeline(w io.Writer, res *protocol.PlaybackResponse) {
 			fmt.Fprintf(w, "  … %d more files\n", res.FilesOmitted)
 		}
 	}
+	if len(res.NotRun) > 0 {
+		fmt.Fprintln(w, "\nProposed by the agent, did not run:")
+		for _, p := range res.NotRun {
+			fmt.Fprintf(w, "  after step %d  %-9s %s\n", p.AfterStep, playbackProposalMark(p), playbackOneLine(p.Command, 90))
+		}
+	}
 	fmt.Fprintf(w, "\nMore: yass playback %s --step N | --diff <checkpoint> | --blame <path>\n", res.Name)
 }
 
@@ -303,4 +309,11 @@ func writePlaybackBlame(w io.Writer, res *protocol.PlaybackBlameResponse) {
 		fmt.Fprintf(w, "\n(cut at %d lines)\n", protocol.PlaybackMaxBlameLines)
 	}
 	fmt.Fprintln(w, "\nstart = present before recording began; step N~ = written while step N was running; outside <N = changed outside a recorded step, seen before step N")
+}
+
+func playbackProposalMark(p protocol.PlaybackProposal) string {
+	if p.Status == protocol.PlaybackProposalBlocked {
+		return "blocked"
+	}
+	return "not run"
 }

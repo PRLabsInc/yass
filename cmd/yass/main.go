@@ -99,6 +99,8 @@ func main() {
 		err = cmdPool(ctx, os.Args[2:])
 	case "playback":
 		err = cmdPlayback(ctx, os.Args[2:])
+	case "hook":
+		err = cmdHook(ctx, os.Args[2:])
 	case "bench":
 		err = cmdBench(ctx, os.Args[2:])
 	case "events":
@@ -181,6 +183,7 @@ Usage:
   yass pool [set --browser N]           Keep N browser sandboxes pre-started so yass new --browser returns at once
   yass playback <id|name> [--step N]    Step back through what ran in a sandbox: commands, output, and which step wrote which line (--diff, --blame)
   yass playback <id|name> --export <file>  Write the whole run to one file to share: .html, .md or .json (--no-content leaves out output, diffs and file contents)
+  yass hook install claude              Have Claude Code report each sandbox command it proposes, so Playback can show the ones that did not run
   yass bench start [--n 10]             Benchmark sandbox start latency (median, p90, p99)
   yass events [--sandbox id] [--replay N] Stream live sandbox & proxy events (SSE)
   yass mcp                              Start stdio MCP server (for Cursor, Claude Desktop, Claude Code)

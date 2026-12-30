@@ -3,6 +3,7 @@ import SwiftUI
 struct RunTimeline: View {
     @Environment(AppModel.self) private var model
     let steps: [PlaybackStep]
+    let notRun: [PlaybackProposal]
 
     private let gap: CGFloat = 92
 
@@ -24,13 +25,40 @@ struct RunTimeline: View {
                 }
                 .padding(.vertical, 2)
             }
+            if !notRun.isEmpty { lane }
             HStack(spacing: 16) {
                 key(Circle().fill(Theme.ok).frame(width: 8, height: 8), "Worked")
                 key(Circle().fill(Theme.bad).frame(width: 8, height: 8), "Failed")
                 key(Circle().strokeBorder(Theme.accent, lineWidth: 2).frame(width: 12, height: 12), "Files saved, can rewind here")
+                if !notRun.isEmpty {
+                    key(Circle().strokeBorder(Theme.text3, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])).frame(width: 12, height: 12), "Proposed, did not run")
+                }
             }
         }
         .padding(.bottom, 12)
+    }
+
+    private var lane: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Proposed, did not run").font(.system(size: 12)).foregroundStyle(Theme.text3)
+            ForEach(notRun) { p in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Circle().strokeBorder(Theme.text3, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])).frame(width: 10, height: 10)
+                    Text(p.afterStep > 0 ? "after step \(p.afterStep)" : "before step 1").font(.system(size: 11)).foregroundStyle(Theme.text3).frame(width: 84, alignment: .leading)
+                    Text(p.command).font(Theme.mono(12)).foregroundStyle(Theme.text).lineLimit(1).truncationMode(.tail).textSelection(.enabled)
+                    Text(note(p)).font(.system(size: 11)).foregroundStyle(p.status == "blocked" ? Theme.accent : Theme.text3).lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .help(p.command)
+            }
+        }
+        .padding(.top, 2)
+    }
+
+    private func note(_ p: PlaybackProposal) -> String {
+        guard p.status == "blocked" else { return "" }
+        if let r = p.reason, !r.isEmpty { return "blocked: " + r }
+        return "blocked"
     }
 
     private var reached: Int? {
@@ -40,7 +68,8 @@ struct RunTimeline: View {
 
     private func node(_ s: PlaybackStep, first: Bool, last: Bool) -> some View {
         let on = model.playbackStep == s.seq
-        let failed = s.status != "ok"
+        let failed = s.status == "failed" || s.status == "error" || s.status == "cut"
+        let running = s.status == "running"
         let saved = !s.files.isEmpty
         return VStack(spacing: 0) {
             Text(headline(s, first: first, last: last))
@@ -52,7 +81,7 @@ struct RunTimeline: View {
                 Circle().fill(Theme.bg).frame(width: 26, height: 26)
                 if on { Circle().strokeBorder(Theme.text, lineWidth: 1.5).frame(width: 26, height: 26) }
                 if saved { Circle().strokeBorder(Theme.accent, lineWidth: 2.5).frame(width: 18, height: 18) }
-                Circle().fill(failed ? Theme.bad : Theme.ok).frame(width: saved ? 7 : (failed ? 14 : 10), height: saved ? 7 : (failed ? 14 : 10))
+                Circle().fill(failed ? Theme.bad : (running ? Theme.text3 : Theme.ok)).frame(width: saved ? 7 : (failed ? 14 : 10), height: saved ? 7 : (failed ? 14 : 10))
             }
             .frame(height: 36)
             Text(caption(s))
@@ -68,14 +97,16 @@ struct RunTimeline: View {
 
     private func headline(_ s: PlaybackStep, first: Bool, last: Bool) -> String {
         if s.status == "cut" { return "Cut off" }
-        if s.status != "ok" { return "Failed" }
+        if s.status == "running" { return "Running" }
+        if s.status == "error" { return "Could not run" }
+        if s.status == "failed" { return "Failed" }
         if first { return "Start" }
         if last { return "End" }
         return " "
     }
 
     private func caption(_ s: PlaybackStep) -> String {
-        if s.status != "ok", s.status != "cut" { return "exit \(s.exitCode ?? 1)" }
+        if s.status == "failed" { return "exit \(s.exitCode ?? 1)" }
         let files = s.files
         if files.count == 1, let f = files.first { return "changed " + (f.path.split(separator: "/").last.map(String.init) ?? f.path) }
         if files.count > 1 { return "changed \(files.count) files" }

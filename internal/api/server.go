@@ -103,6 +103,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("PUT /v1/sandboxes/{id}/files", s.endOnShutdown(s.handlePutFiles))
 	mux.HandleFunc("GET /v1/sandboxes/{id}/files", s.endOnShutdown(s.handleGetFiles))
 	mux.HandleFunc("GET /v1/sandboxes/{id}/playback", s.handlePlayback)
+	mux.HandleFunc("POST /v1/sandboxes/{id}/playback/proposals", s.handlePlaybackProposal)
 	mux.HandleFunc("GET /v1/sandboxes/{id}/playback/diff", s.handlePlaybackDiff)
 	mux.HandleFunc("GET /v1/sandboxes/{id}/playback/blame", s.handlePlaybackBlame)
 	mux.HandleFunc("GET /v1/sandboxes/{id}/playback/export", s.handlePlaybackExport)

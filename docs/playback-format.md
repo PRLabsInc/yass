@@ -59,6 +59,7 @@ A record holds commands an agent ran, what they printed, and file contents. Any 
 | `summary` | `steps`, `failed_steps`, `checkpoints`, `files_changed`, `first_at`, `last_at`, and `not_recorded`: a list of the kinds of activity that Playback does not record. |
 | `files` | Each file changed between the start and the end: `path`, `status` (`added`, `modified` or `deleted`), `added` and `removed` line counts, and the last step and file state that touched it. `files_omitted` counts files beyond the listed ones. |
 | `steps` | Every step, in order. |
+| `not_run` | Commands an agent proposed for this sandbox that never ran here. Present only when an agent reports its proposals, which Claude Code does after `yass hook install claude`. |
 
 ### A step
 
@@ -73,6 +74,21 @@ A record holds commands an agent ran, what they printed, and file contents. Any 
 | `stdout`, `stderr` | What it printed. Each is cut at 32 KB by the recorder. |
 | `truncated` | True when output was cut by the recorder or left out of this record. |
 | `checkpoints` | The file states tied to this step. |
+
+### A proposed command that did not run
+
+| Field | Meaning |
+| :--- | :--- |
+| `id` | The agent's id for the tool call. |
+| `at` | When the agent proposed it. |
+| `after_step` | The last step that had started when it was proposed. 0 means before the first step. |
+| `tool` | The tool the agent called, for example `mcp__yass__yass_exec`. |
+| `command` | The command as proposed. It never ran in this sandbox. |
+| `source` | Which agent reported it, for example `claude`. |
+| `status` | `not_run`, or `blocked` when the agent's own permission system refused it and said so. |
+| `reason` | Why, for `blocked`. |
+
+`not_run` does not say who stopped the command. A person may have declined it, a rule may have denied it, or the agent may have been interrupted. The record only knows that the agent asked and the command never reached the sandbox.
 
 ### A file state
 

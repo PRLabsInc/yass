@@ -172,6 +172,17 @@ struct PlaybackStep: Decodable, Hashable, Identifiable {
     }
 }
 
+struct PlaybackProposal: Decodable, Hashable, Identifiable {
+    let id: String
+    let at: String?
+    let afterStep: Int
+    let tool: String?
+    let command: String
+    let source: String?
+    let status: String
+    let reason: String?
+}
+
 struct PlaybackSummary: Decodable, Hashable {
     let steps: Int
     let failedSteps: Int?
@@ -187,6 +198,7 @@ struct Playback: Decodable {
     let summary: PlaybackSummary
     let files: [PlaybackFile]?
     let steps: [PlaybackStep]?
+    let notRun: [PlaybackProposal]?
 }
 
 struct BlameLine: Decodable, Hashable, Identifiable {

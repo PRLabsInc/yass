@@ -389,7 +389,13 @@ func (s *Server) playbackRun(ctx context.Context, sb *protocol.Sandbox, command 
 func (s *Server) playbackBegin(ctx context.Context, sandboxID, command string, started time.Time) (int, error) {
 	ctx, cancel := context.WithTimeout(ctx, playbackBookkeepLimit)
 	defer cancel()
-	return s.store.BeginPlaybackStep(ctx, sandboxID, command, started)
+	seq, err := s.store.BeginPlaybackStep(ctx, sandboxID, command, started)
+	if err == nil {
+		if merr := s.store.MatchPlaybackProposal(ctx, sandboxID, command); merr != nil {
+			s.logger.Warn("playback: could not match a proposed action to its step", "sandbox", sandboxID, "step", seq, "err", merr)
+		}
+	}
+	return seq, err
 }
 
 func (s *Server) playbackFinish(ctx context.Context, sandboxID string, step protocol.PlaybackStep) {
@@ -1039,6 +1045,12 @@ func (s *Server) handlePlayback(w http.ResponseWriter, r *http.Request) {
 		}
 		out.Steps = steps
 	}
+	notRun, err := s.store.ListPlaybackProposals(ctx, sb.ID, protocol.PlaybackMaxProposals)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, protocol.ErrorResponse{Error: err.Error()})
+		return
+	}
+	out.NotRun = notRun
 	writeJSON(w, http.StatusOK, out)
 }
 

@@ -163,6 +163,7 @@ More: yass playback shop --step N | --diff <checkpoint> | --blame <path>
 | `yass playback <box> --diff <checkpoint>` | The exact lines a step changed |
 | `yass playback <box> --blame <path>` | A file with the step that wrote each line |
 | `yass playback <box> --export run.html` | The whole run in one file you can send to someone |
+| `yass hook install claude` | Have Claude Code report each sandbox command it proposes, so Playback also lists the ones that never ran |
 
 ### Share a run
 
