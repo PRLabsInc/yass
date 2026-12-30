@@ -79,6 +79,17 @@ CREATE TABLE IF NOT EXISTS playback_proposals (
 	PRIMARY KEY (sandbox_id, id)
 );
 
+CREATE TABLE IF NOT EXISTS playback_forks (
+	fork_id TEXT PRIMARY KEY REFERENCES sandboxes(id) ON DELETE CASCADE,
+	source_id TEXT NOT NULL,
+	source_name TEXT NOT NULL,
+	checkpoint TEXT NOT NULL,
+	step INTEGER NOT NULL,
+	at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS playback_forks_source ON playback_forks (source_id);
+
 CREATE TABLE IF NOT EXISTS playback_state (
 	sandbox_id TEXT PRIMARY KEY REFERENCES sandboxes(id) ON DELETE CASCADE,
 	file_states INTEGER NOT NULL DEFAULT 0,

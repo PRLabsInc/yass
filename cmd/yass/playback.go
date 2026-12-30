@@ -25,6 +25,8 @@ func cmdPlayback(ctx context.Context, args []string) error {
 	checkpoint := fs.String("checkpoint", "", "with --blame: read the file as of this checkpoint (default latest)")
 	export := fs.String("export", "", "write the whole run to one file to share: .html, .md or .json")
 	noContent := fs.Bool("no-content", false, "with --export: leave out command output, diffs and file contents")
+	forkAt := fs.Int("fork-at", -1, "make a new sandbox with the work-folder files as saved at or before this step")
+	forkName := fs.String("name", "", "with --fork-at: the new sandbox's name")
 	if err := fs.Parse(reorderFlags(args, map[string]bool{"json": true, "no-content": true})); err != nil {
 		return err
 	}
@@ -42,6 +44,12 @@ func cmdPlayback(ctx context.Context, args []string) error {
 	} else if *noContent {
 		return fmt.Errorf("--no-content only applies to --export")
 	}
+	if *forkAt >= 0 && (*export != "" || *step > 0 || *diff != "" || *blame != "") {
+		return fmt.Errorf("--fork-at makes a new sandbox: use it without --export, --step, --diff or --blame")
+	}
+	if *forkAt < 0 && *forkName != "" {
+		return fmt.Errorf("--name only applies to --fork-at")
+	}
 
 	tc, _, err := connectActive()
 	if err != nil {
@@ -49,6 +57,19 @@ func cmdPlayback(ctx context.Context, args []string) error {
 	}
 	defer tc.Close()
 
+	if *forkAt >= 0 {
+		res, err := tc.PlaybackFork(ctx, name, protocol.PlaybackForkRequest{Step: *forkAt, Name: *forkName})
+		if err != nil {
+			return err
+		}
+		if *asJSON {
+			enc := json.NewEncoder(os.Stdout)
+			enc.SetIndent("", "  ")
+			return enc.Encode(res)
+		}
+		writePlaybackFork(os.Stdout, res)
+		return nil
+	}
 	if *export != "" {
 		bundle, err := tc.PlaybackExport(ctx, name, !*noContent)
 		if err != nil {
@@ -316,4 +337,17 @@ func playbackProposalMark(p protocol.PlaybackProposal) string {
 		return "blocked"
 	}
 	return "not run"
+}
+
+func writePlaybackFork(w io.Writer, res *protocol.PlaybackForkResponse) {
+	fmt.Fprintf(w, "✓ %s (%s) has the files of %s as saved at step %d (file state %s)\n", res.Sandbox.Name, res.Sandbox.ID, res.Source, res.Step, playbackShortID(res.Checkpoint))
+	fmt.Fprintf(w, "  Put back: %s.\n", res.Restored)
+	fmt.Fprintf(w, "  Not put back: %s.\n", res.NotChanged)
+}
+
+func playbackShortID(id string) string {
+	if len(id) > 10 {
+		return id[:10]
+	}
+	return id
 }

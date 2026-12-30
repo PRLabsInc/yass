@@ -22,6 +22,10 @@ type PlaybackExportClient interface {
 	PlaybackExport(ctx context.Context, idOrName string, content bool) (*protocol.PlaybackExport, error)
 }
 
+type PlaybackForkClient interface {
+	PlaybackFork(ctx context.Context, idOrName string, req protocol.PlaybackForkRequest) (*protocol.PlaybackForkResponse, error)
+}
+
 type PlaybackClient interface {
 	Playback(ctx context.Context, idOrName string, opts protocol.PlaybackOptions) (*protocol.PlaybackResponse, error)
 	PlaybackDiff(ctx context.Context, idOrName, checkpoint string) (*protocol.PlaybackDiffResponse, error)

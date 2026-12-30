@@ -30,7 +30,7 @@ There is no yass cloud and no account. You pay your server host and your model p
 | **One sandbox per agent** | A separate Linux machine under gVisor, with its own files, processes and network |
 | **Keys stay on the server** | A sandbox gets a scoped token that only works through a proxy on the server. The real key never enters it |
 | **Internet is your call** | `--network deny` starts a sandbox with no route out that can still reach its model through the proxy. Its snapshots and forks keep that setting |
-| **Snapshot once, fork many** | Install your tools once, save a snapshot, and start any number of copies from it |
+| **Snapshot once, fork many** | Install your tools once, save a snapshot, and start any number of copies from it. A fork is a separate copy: nothing done in one touches the other |
 | **A browser the agent can drive** | `--browser` adds Chromium, element-level browser tools and a desktop you can watch live |
 | **Files in and out** | `yass cp` copies a file or a whole project into a sandbox and brings results back |
 | **Agent Playback** | Every command sent to a sandbox is recorded with its output and the files it changed. Step back through a run, see which step wrote each line, and export the run as one file to share |
@@ -163,6 +163,7 @@ More: yass playback shop --step N | --diff <checkpoint> | --blame <path>
 | `yass playback <box> --diff <checkpoint>` | The exact lines a step changed |
 | `yass playback <box> --blame <path>` | A file with the step that wrote each line |
 | `yass playback <box> --export run.html` | The whole run in one file you can send to someone |
+| `yass playback <box> --fork-at N` | A fork of the sandbox with the work-folder files put back to how they were saved at or before step N. Installed packages, running processes and ignored files stay as they are now, and the original is not changed |
 | `yass hook install claude` | Have Claude Code report each sandbox command it proposes, so Playback also lists the ones that never ran |
 
 ### Share a run

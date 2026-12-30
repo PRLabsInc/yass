@@ -1051,6 +1051,12 @@ func (s *Server) handlePlayback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out.NotRun = notRun
+	if forks, err := s.store.ListPlaybackForks(r.Context(), sb.ID); err == nil && len(forks) > 0 {
+		out.Forks = forks
+	}
+	if from, err := s.store.GetPlaybackForkSource(r.Context(), sb.ID); err == nil {
+		out.ForkedFrom = from
+	}
 	writeJSON(w, http.StatusOK, out)
 }
 

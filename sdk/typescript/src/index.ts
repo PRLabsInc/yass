@@ -82,7 +82,38 @@ export interface Playback {
   files: PlaybackFile[];
   files_omitted?: number;
   steps?: PlaybackStep[];
+  not_run?: PlaybackProposal[];
+  forks?: PlaybackFork[];
+  forked_from?: PlaybackFork;
   next_from?: number;
+}
+
+export interface PlaybackProposal {
+  id: string;
+  at: string;
+  after_step: number;
+  tool?: string;
+  command: string;
+  source?: string;
+  status: "not_run" | "blocked";
+  reason?: string;
+}
+
+export interface PlaybackFork {
+  sandbox_id: string;
+  name: string;
+  checkpoint: string;
+  step: number;
+  at: string;
+}
+
+export interface PlaybackForkResult {
+  sandbox: Sandbox;
+  source: string;
+  checkpoint: string;
+  step: number;
+  restored: string;
+  not_changed: string;
 }
 
 export interface PlaybackDiff {
@@ -265,6 +296,10 @@ export class YassClient {
     const query = new URLSearchParams({ path });
     if (checkpoint) query.set("checkpoint", checkpoint);
     return this.request<PlaybackBlame>("GET", `/v1/sandboxes/${encodeURIComponent(sandbox)}/playback/blame?${query}`);
+  }
+
+  playbackFork(sandbox: string, step: number, name?: string) {
+    return this.request<PlaybackForkResult>("POST", `/v1/sandboxes/${encodeURIComponent(sandbox)}/playback/fork`, { step, name });
   }
 
   playbackExport(sandbox: string, opts: { content?: boolean } = {}) {

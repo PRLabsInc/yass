@@ -285,9 +285,22 @@ func callTool(ctx context.Context, c Client, name string, rawArgs json.RawMessag
 		var args struct {
 			Source string `json:"source"`
 			Name   string `json:"name,omitempty"`
+			AtStep *int   `json:"at_step,omitempty"`
 		}
 		if err := json.Unmarshal(rawArgs, &args); err != nil || args.Source == "" {
 			return "source sandbox or snapshot is required", true
+		}
+		if args.AtStep != nil {
+			fc, ok := c.(PlaybackForkClient)
+			if !ok {
+				return "this connection cannot fork at a step", true
+			}
+			res, err := fc.PlaybackFork(ctx, args.Source, protocol.PlaybackForkRequest{Step: *args.AtStep, Name: args.Name})
+			if err != nil {
+				return err.Error(), true
+			}
+			b, _ := json.MarshalIndent(res, "", "  ")
+			return string(b), false
 		}
 		sb, err := c.ForkSandbox(ctx, args.Source, protocol.ForkSandboxRequest{Name: args.Name})
 		if err != nil {
@@ -636,8 +649,9 @@ func coreToolDefinitions() []map[string]any {
 				"type":     "object",
 				"required": []string{"source"},
 				"properties": map[string]any{
-					"source": map[string]string{"type": "string", "description": "Source sandbox ID/name or saved snapshot name"},
-					"name":   map[string]string{"type": "string", "description": "Optional name for the forked sandbox"},
+					"source":  map[string]string{"type": "string", "description": "Source sandbox ID/name or saved snapshot name"},
+					"name":    map[string]string{"type": "string", "description": "Optional name for the forked sandbox"},
+					"at_step": map[string]string{"type": "integer", "description": "Optional playback step number of a source sandbox: the fork gets the work-folder files as saved at or before that step. Installed packages, processes and ignored files stay as they are now"},
 				},
 			},
 		},
