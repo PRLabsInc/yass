@@ -237,6 +237,45 @@ paths:
                   blames: { type: array, items: { type: object } }
                   left_out: { type: array, items: { type: string } }
                   redacted: { type: integer }
+  /v1/sandboxes/{id}/playback/fork:
+    post:
+      summary: Fork a sandbox and put the fork's work-folder files back to the file state saved at or before a step. Installed packages, running processes, ignored files and files outside the work folder stay as they are in the source now. The source is not changed. If the files cannot be put back, the fork is removed.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                step: { type: integer, description: Use the latest file state saved at or before this step. }
+                checkpoint: { type: string, description: A file state id or a prefix of 7 or more characters. Takes the place of step. }
+                name: { type: string, description: Name for the fork. }
+      responses:
+        '201':
+          description: Forked, with the file state that was restored
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sandbox: { type: object }
+                  source: { type: string }
+                  checkpoint: { type: string }
+                  step: { type: integer }
+                  restored: { type: string }
+                  not_changed: { type: string }
+        '409':
+          description: No file state is saved at or before that step, or the name is taken
+        '502':
+          description: The files could not be put back, and the fork was removed
+  /v1/sandboxes/{id}/playback/proposals:
+    post:
+      summary: Report a command an agent is about to send to this sandbox, or that its own permission system refused. Playback lists the ones that never ran.
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '204':
+          description: Recorded
   /v1/sandboxes/{id}/playback/blame:
     get:
       summary: Each line of a file with the step that wrote it
